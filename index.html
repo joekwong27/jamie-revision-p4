@@ -879,13 +879,32 @@ const norm = s => String(s||"").toLowerCase().replace(/[’‘‛]/g,"'").replac
 let voices = [];
 function loadVoices(){ try { voices = speechSynthesis.getVoices() || []; } catch(e){} }
 if ("speechSynthesis" in window) { loadVoices(); speechSynthesis.onvoiceschanged = loadVoices; }
+/* Pronunciation rule (20 Dec 2026): English = standard British English (en-GB); Chinese = standard Mandarin (zh-CN). Never en-US, never Cantonese (zh-HK / yue). */
+function applyPronunciation(u, kind){
+  let vs = voices;
+  try { const g = speechSynthesis.getVoices() || []; if (g.length) { vs = g; voices = g; } } catch(e){}
+  const L = v => String(v.lang || "").replace(/_/g, "-");
+  const N = v => String(v.name || "");
+  let v = null;
+  if (kind === "zh") {
+    u.lang = "zh-CN";
+    const isCanto = x => /^(zh-HK|zh-MO|yue)/i.test(L(x)) || /cantonese|粵語|廣東話|sin[- ]?ji/i.test(N(x));
+    const ok = vs.filter(x => !isCanto(x));
+    v = ok.find(x => /^(zh-CN|cmn)/i.test(L(x)))
+     || ok.find(x => /ting[- ]?ting|mei[- ]?jia|普通话|普通話|mandarin|putonghua/i.test(N(x)) && /^(zh|cmn)/i.test(L(x)));
+  } else {
+    u.lang = "en-GB";
+    v = vs.find(x => /^en-GB/i.test(L(x)))
+     || vs.find(x => /^en/i.test(L(x)) && !/^en-US/i.test(L(x)) && /\b(daniel|kate|serena|arthur|oliver|martha|google uk english|uk english|british)\b/i.test(N(x)));
+  }
+  if (v) u.voice = v; else { try { u.voice = null; } catch(e){} }
+}
 function speak(text, slow){
   if (!("speechSynthesis" in window)) { alert(curSub === "science" && !parentMode ? "Speech is not available on this device. Please ask a parent to read it out." : "這部裝置不能播放語音，請家長讀出。Speech not available; please ask a parent to read."); return; }
   speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(text);
-  u.lang = "en-US"; u.rate = slow ? 0.6 : 0.85;
-  const v = voices.find(v => /en[-_]US/i.test(v.lang)) || voices.find(v => /^en/i.test(v.lang));
-  if (v) u.voice = v;
+  u.rate = slow ? 0.6 : 0.85;
+  applyPronunciation(u, "en");
   speechSynthesis.speak(u);
 }
 
@@ -1656,7 +1675,7 @@ const EngApp = (() => {
     document.querySelectorAll('[data-eng-done]').forEach(cb => cb.onchange = () => setDone(cb.getAttribute('data-eng-done'), cb.checked));
     document.querySelectorAll('[data-eng-check]').forEach(b => b.onclick = () => checkQ(+b.getAttribute('data-eng-check')));
     const ca = document.getElementById('engCheckAll'); if (ca) ca.onclick = () => { d.practice.forEach((_,qi)=>checkQ(qi)); setDone('practice', true); };
-    document.querySelectorAll('[data-eng-speak]').forEach(b => b.onclick = () => { try { const u = new SpeechSynthesisUtterance(b.getAttribute('data-eng-speak')); u.lang='en-GB'; speechSynthesis.speak(u);} catch(e){} });
+    document.querySelectorAll('[data-eng-speak]').forEach(b => b.onclick = () => { try { const u = new SpeechSynthesisUtterance(b.getAttribute('data-eng-speak')); applyPronunciation(u, 'en'); speechSynthesis.speak(u);} catch(e){} });
     const cw = document.getElementById('engCheckWords'); if (cw) cw.onclick = checkWords;
     const cs = document.getElementById('engCheckSents'); if (cs) cs.onclick = checkSents;
     document.querySelectorAll('[data-eng-retry]').forEach(b => b.onclick = () => retryFirst(b.getAttribute('data-eng-retry')));
@@ -1901,7 +1920,7 @@ const ChiApp = (() => {
     document.querySelectorAll('[data-chi-done]').forEach(cb => cb.onchange = () => setDone(cb.getAttribute('data-chi-done'), cb.checked));
     document.querySelectorAll('[data-chi-check]').forEach(b => b.onclick = () => checkQ(+b.getAttribute('data-chi-check')));
     const ca = document.getElementById('chiCheckAll'); if (ca) ca.onclick = () => { d.practice.forEach((_,qi)=>checkQ(qi)); setDone('practice', true); };
-    document.querySelectorAll('[data-chi-speak]').forEach(b => b.onclick = () => { try { const u = new SpeechSynthesisUtterance(b.getAttribute('data-chi-speak')); u.lang='zh-HK'; speechSynthesis.speak(u);} catch(e){} });
+    document.querySelectorAll('[data-chi-speak]').forEach(b => b.onclick = () => { try { const u = new SpeechSynthesisUtterance(b.getAttribute('data-chi-speak')); applyPronunciation(u, 'zh'); speechSynthesis.speak(u);} catch(e){} });
     const cw = document.getElementById('chiCheckWords'); if (cw) cw.onclick = checkWords;
     const cs = document.getElementById('chiCheckSents'); if (cs) cs.onclick = checkSents;
     d.practice.forEach((q,qi)=>{ const rec=firstGet(d.date+'_q'+qi); if (rec) applyQLock(rec, qi, q); });
@@ -2133,7 +2152,7 @@ const HumApp = (() => {
     document.querySelectorAll('[data-hum-done]').forEach(cb => cb.onchange = () => setDone(cb.getAttribute('data-hum-done'), cb.checked));
     document.querySelectorAll('[data-hum-check]').forEach(b => b.onclick = () => checkQ(+b.getAttribute('data-hum-check')));
     const ca = document.getElementById('humCheckAll'); if (ca) ca.onclick = () => { d.practice.forEach((_,qi)=>checkQ(qi)); setDone('practice', true); };
-    document.querySelectorAll('[data-hum-speak]').forEach(b => b.onclick = () => { try { const u = new SpeechSynthesisUtterance(b.getAttribute('data-hum-speak')); u.lang='zh-HK'; speechSynthesis.speak(u);} catch(e){} });
+    document.querySelectorAll('[data-hum-speak]').forEach(b => b.onclick = () => { try { const u = new SpeechSynthesisUtterance(b.getAttribute('data-hum-speak')); applyPronunciation(u, 'zh'); speechSynthesis.speak(u);} catch(e){} });
     const cw = document.getElementById('humCheckWords'); if (cw) cw.onclick = checkWords;
     const cs = document.getElementById('humCheckSents'); if (cs) cs.onclick = checkSents;
     d.practice.forEach((q,qi)=>{ const rec=firstGet(d.date+'_q'+qi); if (rec) applyQLock(rec, qi, q); });
