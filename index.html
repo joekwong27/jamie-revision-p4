@@ -2031,7 +2031,13 @@ const HumApp = (() => {
     }
     if (box){ const b=box.querySelector('button[data-hum-check]'); if (b){ b.disabled=true; b.textContent='🔒 已鎖定'; } }
     fb.className = rec.ok ? 'fb good' : 'fb no';
-    fb.innerHTML = (rec.ok ? '✅ 正確！' : '❌ 第一次答案：'+esc(rec.given===""?"（空白）":rec.given)+'<br>正確答案：'+esc(rec.correctText)+' ') + '<span class="locktag">🔒 第一次已鎖定</span><div class="expl">'+esc(rec.explain||'')+'</div>';
+    if (rec.ok) {
+      fb.innerHTML = '✅ 正確！ <span class="locktag">🔒 第一次已鎖定</span><div class="expl">'+esc(rec.explain||'')+'</div>';
+    } else if (parentMode) {
+      fb.innerHTML = '❌ 第一次答案：'+esc(rec.given===""?"（空白）":rec.given)+'<br>正確答案：'+esc(rec.correctText)+' <span class="locktag">🔒 第一次已鎖定</span><div class="expl">'+esc(rec.explain||'')+'</div>';
+    } else {
+      fb.innerHTML = '❌ 第一次答錯。第一次答案：'+esc(rec.given===""?"（空白）":rec.given)+' <span class="locktag">🔒 第一次已鎖定</span><div class="expl">已記錄這次錯誤。正確答案只在家長模式顯示。</div>';
+    }
     if (!rec.ok) {
       const pid = 'hrt_'+rec.id.replace(/[^\w\u4e00-\u9fff]/g,'_')+'_box';
       if (!document.getElementById(pid)) fb.insertAdjacentHTML('afterend', retryBoxHTML(rec, (q.type==='mc'||q.type==='tf')?(q.type==='tf'?['正確','錯誤']:q.options):null));
@@ -2039,11 +2045,13 @@ const HumApp = (() => {
     }
   }
   function applyDictLock(rec, kind, i){
-    const prefix = kind==='word'?'cw':'cs';
+    const prefix = kind==='word'?'hw':'hs';
     const inp = document.getElementById(prefix+i); const fb = document.getElementById(prefix+'fb'+i); if (!inp||!fb) return;
     inp.value = rec.raw; inp.readOnly = true; inp.classList.add('locked');
     fb.className = rec.ok ? 'fb good' : 'fb no';
-    fb.innerHTML = (rec.ok?'✅ 正確':'❌ 第一次：'+esc(rec.given===""?"（空白）":rec.given)+' · 答案：'+esc(rec.correctText)) + ' <span class="locktag">🔒</span>';
+    if (rec.ok) fb.innerHTML = '✅ 正確 <span class="locktag">🔒</span>';
+    else if (parentMode) fb.innerHTML = '❌ 第一次：'+esc(rec.given===""?"（空白）":rec.given)+' · 答案：'+esc(rec.correctText)+' <span class="locktag">🔒</span>';
+    else fb.innerHTML = '❌ 第一次答錯。第一次：'+esc(rec.given===""?"（空白）":rec.given)+' <span class="locktag">🔒</span> 已記錄，正確答案只在家長模式顯示。';
     if (!rec.ok){
       const id = 'hrt_'+rec.id.replace(/[^\w\u4e00-\u9fff]/g,'_')+'_box';
       if (!document.getElementById(id)) fb.insertAdjacentHTML('afterend', retryBoxHTML(rec, null));
@@ -2192,7 +2200,9 @@ const HumApp = (() => {
     else list.slice().reverse().forEach(m=>{
       h+='<div class="mk"><span class="tag">'+esc(m.kind)+'</span><span class="tag">'+esc(m.date)+'</span><div style="font-weight:700;margin-top:4px">'+esc(m.prompt)+'</div>';
       if (m.given!==undefined) h+='<div style="font-size:15px">第一次答案：'+esc(m.given===""?"（空白）":m.given)+' 🔒</div>';
-      h+='<div class="expl">'+esc(m.explain||'')+'</div></div>';
+      if (parentMode) h+='<div class="expl">'+esc(m.explain||'')+'</div>';
+      else h+='<div class="expl">已記錄。正確答案只在家長模式顯示。</div>';
+      h+='</div>';
     });
     const el=document.getElementById('humMistakeBook'); if (el) el.innerHTML=h;
     const clr=document.getElementById('humClearMist'); if (clr) clr.onclick=()=>{ if (confirm('確定清空所有人文錯題？')){ save('mistakes',[]); renderMistake(); }};
