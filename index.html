@@ -172,9 +172,21 @@ button, a, label, input{-webkit-tap-highlight-color:rgba(47,111,214,.18);touch-a
     <div class="card parentrec" id="chiParentRecord" style="display:none"></div>
   </div>
 
-  <div id="placeholderArea" style="display:none"></div>
+    <div id="humArea" style="display:none">
+    <div class="card">
+      <b>🌏 人文 · 選擇日期</b>
+      <div class="days" id="humDays"></div>
+      <div style="margin-top:10px" class="progress-big"><i id="humOverallBar"></i></div>
+      <div style="font-size:14px;color:var(--muted);margin-top:4px" id="humOverallTxt"></div>
+    </div>
+    <div id="humDayContent"></div>
+    <div class="card" id="humMistakeBook"></div>
+    <div class="card parentrec" id="humParentRecord" style="display:none"></div>
+  </div>
 
-  <div class="foot" id="footNote">全科鎖定版（未發佈前供家長預覽）。科學：按 4A 課本、作業、活動冊、試題庫、溫習簡報和每週溫習核對（範圍：4A Unit 1–2）。數學：按四上試前溫習冊、階段評估、鞏固工作紙、習作簿和期中評估範圍整理（範圍：四上 A、B）。科學和數學的進度、錯題簿分開儲存。 · 進度、錯題簿都自動儲存在這部裝置的瀏覽器（localStorage）。請一直用同一個瀏覽器、在同一個位置開啟這個檔案。 · Progress is saved on this device.</div>
+<div id="placeholderArea" style="display:none"></div>
+
+  <div class="foot" id="footNote">五科鎖定版（含人文；未發佈前供家長預覽）。科學：按 4A 課本、作業、活動冊、試題庫、溫習簡報和每週溫習核對（範圍：4A Unit 1–2）。數學：按四上試前溫習冊、階段評估、鞏固工作紙、習作簿和期中評估範圍整理（範圍：四上 A、B）。科學和數學的進度、錯題簿分開儲存。 · 進度、錯題簿都自動儲存在這部裝置的瀏覽器（localStorage）。請一直用同一個瀏覽器、在同一個位置開啟這個檔案。 · Progress is saved on this device.</div>
 </div>
 
 <script>
@@ -746,7 +758,7 @@ const SUBJECTS = [
  {id:"chinese", name:"中文", ph:false},
  {id:"maths", name:"數學 Mathematics", ph:false},
  {id:"english", name:"英文 English", ph:false},
- {id:"hum", name:"人文", ph:true}
+ {id:"hum", name:"人文", ph:false}
 ];
 const TASKS = [
  {id:"video", mins:10}, {id:"review", mins:10}, {id:"quiz", mins:12},
@@ -1025,11 +1037,13 @@ function renderAreas(){
   const ma = document.getElementById("mathArea");
   const ea = document.getElementById("englishArea");
   const ca = document.getElementById("chineseArea");
-  ma.style.display = "none"; ea.style.display = "none"; ca.style.display = "none"; sci.style.display = "none"; ph.style.display = "none";
+  const ha = document.getElementById("humArea");
+  ma.style.display = "none"; ea.style.display = "none"; ca.style.display = "none"; if (ha) ha.style.display = "none"; sci.style.display = "none"; ph.style.display = "none";
   if (curSub === "science") { sci.style.display = ""; renderDays(); renderDay(); renderMistakes(); }
   else if (curSub === "maths") { ma.style.display = ""; MathApp.show(); try { MathVideos.show(); } catch (e) {} }
   else if (curSub === "english") { ea.style.display = ""; EngApp.show(); }
   else if (curSub === "chinese") { ca.style.display = ""; ChiApp.show(); }
+  else if (curSub === "hum") { ha.style.display = ""; HumApp.show(); }
   else {
     ph.style.display = "";
     const s = SUBJECTS.find(x => x.id === curSub);
@@ -1827,7 +1841,7 @@ const ChiApp = (() => {
     el.querySelectorAll('button').forEach(b => b.onclick = () => { dayIndex=+b.dataset.i; save('curDay', dayIndex); paintDays(); renderDay(); });
     const pct = totalAll? Math.round(doneAll/totalAll*100):0;
     const bar = document.getElementById('chiOverallBar'); if (bar) bar.style.width=pct+'%';
-    const txt = document.getElementById('chiOverallTxt'); if (txt) txt.textContent = pct+'% 中文任務完成（本機）';
+    const txt = document.getElementById('chiOverallTxt'); if (txt) txt.textContent = pct+'% 人文任務完成（本機）';
   }
   function section(id, title, mins, checked, body){
     return '<div class="card"><div class="taskhead"><label class="done"><input type="checkbox" data-chi-done="'+id+'" '+(checked?'checked':'')+'> ✅</label><div><b>'+title+'</b> · '+mins+' 分鐘</div></div>'+body+'</div>';
@@ -1977,6 +1991,230 @@ const ChiApp = (() => {
 })();
 
 
+
+const HUM_DATA = {"meta": {"subject": "人文", "student": "Jamie Kwong", "school": "培僑書院", "grade": "P4", "range": "2026-12-20 to 2026-12-31", "exam": {"date": "2027-01-06 08:30–09:45", "paperLengthMin": 30, "format": "選擇題、配對題、是非題、排序題、判斷題、供詞填充題、簡答題、長答題、情境題、看圖配對題、看圖分類題、分析題、填表題", "scope": "1. 4A 冊：課題 1 至 4 及 8；2. 作業 4A 及工作紙", "source": "Exam_Notice.pdf 附件：評估範圍(四年級)"}, "keywords35": ["土地不足", "清明", "分散人口", "居住環境", "重建舊區", "地圖", "路線", "圖例", "新市鎮", "開發", "生活設施", "天氣預報", "填海造地", "地勢", "接納", "耐熱", "危險", "氣候", "警告訊號", "防火", "琵琶", "古箏", "四合院", "雕刻", "壁畫", "保育", "抗旱", "乾燥", "潮濕", "耕種", "掃墓", "修理農具", "祭祖", "觀塘 裕民坊", "天水圍"], "parentPin": "2468", "storagePrefix": "jamieHum2026_"}, "days": [{"date": "2026-12-20", "label": "20日 · 日", "half": false, "focus": "課題1 香港地圖：位置、圖例、方向標、路線", "sources": ["1 香港地圖.pdf（溫習筆記）", "主題1 環境與我教學簡報檔.pdf", "Exam_Notice.pdf", "2026-27_HUM 關鍵字詞"], "review": ["考試：2027年1月6日（三）08:30–09:45，人文科，卷長30分鐘；範圍：4A 課題1–4及8，作業4A及工作紙。", "香港位於中國東南端，是國家的一部分；三個主要區域：香港島、九龍、新界。", "地圖標題描述地圖內容；方向標指示方向；圖例以符號和圖案代表景物；格網座標顯示位置。", "繪畫簡單地圖要有：起點、終點、圖例、標題、方向標、路線。電子地圖可快速搜尋和規劃路線。"], "videos": [{"t": "BBC Teach：地圖（圖例、符號、座標）", "u": "https://www.bbc.co.uk/teach/class-clips-video/articles/zdwhpg8"}, {"t": "BBC Bitesize：甚麼是地圖？", "u": "https://www.bbc.co.uk/bitesize/articles/ztwfydm"}, {"t": "教學片：地圖閱讀技巧——方向", "u": "https://www.youtube.com/watch?v=SkaPw269lrQ"}, {"t": "教學片：地圖閱讀技巧——格網座標", "u": "https://www.youtube.com/watch?v=VpcBpB8zyRg"}], "practice": [{"type": "mc", "prompt": "香港位於中國的哪個位置？", "options": ["東南端", "西北端", "正中央", "東北端"], "answer": 0, "explain": "溫習筆記：香港位於中國的東南端。", "source": "1 香港地圖.pdf"}, {"type": "mc", "prompt": "香港有哪三個主要區域？", "options": ["香港島、九龍及新界", "港島、離島及深圳", "九龍、澳門及新界", "中環、尖沙咀及沙田"], "answer": 0, "explain": "溫習筆記。", "source": "1 香港地圖.pdf"}, {"type": "fb", "prompt": "地圖上用符號和圖案代表景物的是______。", "answers": ["圖例"], "explain": "圖例以符號和圖案代表不同的景物。", "source": "1 香港地圖.pdf"}, {"type": "mc", "prompt": "繪畫簡單地圖時，下列哪項不是必要要素？", "options": ["廣告標語", "方向標", "圖例", "標題"], "answer": 0, "explain": "要素包括起點、終點、圖例、標題、方向標、路線。", "source": "1 香港地圖.pdf"}, {"type": "tf", "prompt": "電子地圖可以快速搜尋地點和規劃路線。", "answer": true, "explain": "溫習筆記。", "source": "1 香港地圖.pdf"}], "wordDictation": ["地圖", "路線", "圖例", "地勢", "生活設施"], "sentenceDictation": ["香港位於中國的東南端。", "圖例以符號和圖案代表不同的景物。"]}, {"date": "2026-12-21", "label": "21日 · 一", "half": false, "focus": "課題2 發展與保育：地勢、土地不足、填海、新市鎮、重建舊區", "sources": ["2 發展與保育.pdf", "關鍵字詞", "Exam_Notice"], "review": ["香港地勢：山地多，平地少；平地主要在九龍及新界北部和西北部。", "因此出現土地不足，不夠土地興建房屋及其他社區設施。", "增加土地／善用土地：填海造地、發展新市鎮、重建舊區。", "填海土地常用作住宅、商業樓宇、大型交通建設；但可能污染海洋、危害海洋生物。", "新市鎮提供完善社區設施；連繫市區的交通包括鐵路、隧道、跨海大橋。重建可帶來更多房屋、消閒活動和綠化空間。"], "videos": [{"t": "BBC Bitesize：居住與聚落（發展概念）", "u": "https://www.bbc.co.uk/bitesize/articles/zfk72v4"}, {"t": "BBC Bitesize：地理技能", "u": "https://www.bbc.co.uk/bitesize/topics/zvsfr82"}, {"t": "香港年報地圖參考", "u": "https://www.yearbook.gov.hk/2001/chtml/maps/m01.htm"}], "practice": [{"type": "mc", "prompt": "香港的地勢特點是？", "options": ["山地多，平地少", "全是平地", "全是沙漠", "沒有山地"], "answer": 0, "explain": "溫習筆記。", "source": "2 發展與保育.pdf"}, {"type": "fb", "prompt": "香港因平地少而出現______，不夠土地興建房屋及社區設施。", "answers": ["土地不足"], "explain": "土地不足。", "source": "2 發展與保育.pdf"}, {"type": "mc", "prompt": "下列哪項不是政府增加／善用土地的措施？", "options": ["填海造地", "發展新市鎮", "重建舊區", "禁止所有交通"], "answer": 3, "explain": "三項措施是填海、新市鎮、重建舊區。", "source": "2 發展與保育.pdf"}, {"type": "tf", "prompt": "填海可能污染海洋，危害海洋生物。", "answer": true, "explain": "溫習筆記。", "source": "2 發展與保育.pdf"}, {"type": "mc", "prompt": "政府為連繫新市鎮和市區興建的交通設施包括？", "options": ["鐵路、隧道、跨海大橋", "只有單車徑", "只有行人隧道", "只有渡輪"], "answer": 0, "explain": "溫習筆記。", "source": "2 發展與保育.pdf"}], "wordDictation": ["土地不足", "填海造地", "新市鎮", "重建舊區", "開發"], "sentenceDictation": ["香港山地多，平地少，出現土地不足。", "政府以填海造地、發展新市鎮和重建舊區增加土地供應。"]}, {"date": "2026-12-22", "label": "22日 · 二", "half": false, "focus": "課題2 關鍵詞加深：分散人口、居住環境、保育；默寫觀塘裕民坊、天水圍", "sources": ["2 發展與保育.pdf", "關鍵字詞 MYA"], "review": ["溫習昨天：填海、新市鎮、重建舊區的目的與影響。", "關鍵詞：分散人口、居住環境、保育（字詞表；詳細例子在作業／工作紙，今日以默寫與配對為主）。", "字詞表有「觀塘 裕民坊」「天水圍」——對照重建舊區／新市鎮概念溫習，不背未見於筆記的細節。", "今日練習：配對措施與作用、是非、默寫。"], "videos": [{"t": "BBC Bitesize：居住與聚落（發展概念）", "u": "https://www.bbc.co.uk/bitesize/articles/zfk72v4"}, {"t": "BBC Teach：地圖（圖例、符號、座標）", "u": "https://www.bbc.co.uk/teach/class-clips-video/articles/zdwhpg8"}], "practice": [{"type": "mc", "prompt": "發展新市鎮的作用之一是？", "options": ["提供完善社區設施，便利生活", "令平地變得更少", "禁止填海", "取消所有綠化"], "answer": 0, "explain": "溫習筆記。", "source": "2 發展與保育.pdf"}, {"type": "mc", "prompt": "重建舊區可為居民帶來？", "options": ["更多房屋、消閒活動和綠化空間", "只減少房屋", "禁止消閒", "填平海洋"], "answer": 0, "explain": "溫習筆記。", "source": "2 發展與保育.pdf"}, {"type": "fb", "prompt": "填海得來的土地通常用來興建住宅房屋、商業樓宇和______。", "answers": ["大型交通建設", "交通建設"], "explain": "溫習筆記。", "source": "2 發展與保育.pdf"}, {"type": "tf", "prompt": "「保育」是上學期人文關鍵詞之一。", "answer": true, "explain": "關鍵字詞表。", "source": "關鍵字詞"}, {"type": "mc", "prompt": "平地主要分佈在？", "options": ["九龍及新界北部和西北部", "只有離島山頂", "全在維港水面", "只有機場跑道"], "answer": 0, "explain": "溫習筆記。", "source": "2 發展與保育.pdf"}], "wordDictation": ["分散人口", "居住環境", "保育", "觀塘 裕民坊", "天水圍"], "sentenceDictation": ["發展新市鎮可以提供完善的社區設施。", "重建計劃可以興建更多房屋和綠化空間。"]}, {"date": "2026-12-23", "label": "23日 · 三（半天）", "half": true, "focus": "聖誕慶祝半天：課題1–2 輕量複習＋關鍵詞默寫", "sources": ["1 香港地圖.pdf", "2 發展與保育.pdf", "關鍵字詞"], "review": ["今天是聖誕慶祝／半天，溫習約半小時即可。", "快速重温：地圖要素、香港三區、土地不足與三種土地措施。", "默寫昨天較弱的詞；錯題簿先看一遍。"], "videos": [{"t": "BBC Bitesize：甚麼是地圖？", "u": "https://www.bbc.co.uk/bitesize/articles/ztwfydm"}, {"t": "BBC Bitesize：地理技能", "u": "https://www.bbc.co.uk/bitesize/topics/zvsfr82"}], "practice": [{"type": "mc", "prompt": "地圖方向標的作用是？", "options": ["指示方向", "顯示氣溫", "播放音樂", "計算價錢"], "answer": 0, "explain": "溫習筆記。", "source": "1 香港地圖.pdf"}, {"type": "fb", "prompt": "格網______可以顯示景物在地圖上的位置。", "answers": ["座標"], "explain": "格網座標。", "source": "1 香港地圖.pdf"}, {"type": "tf", "prompt": "香港平地主要分佈在港島南區山頂。", "answer": false, "explain": "平地主要在九龍及新界北部和西北部。", "source": "2 發展與保育.pdf"}, {"type": "mc", "prompt": "下列哪項屬於善用／增加土地的措施？", "options": ["發展新市鎮", "禁止興建房屋", "填平所有山", "取消交通"], "answer": 0, "explain": "填海、新市鎮、重建。", "source": "2 發展與保育.pdf"}], "wordDictation": ["地圖", "圖例", "土地不足", "新市鎮", "重建舊區"], "sentenceDictation": ["繪畫地圖要有圖例、標題和方向標。"]}, {"date": "2026-12-24", "label": "24日 · 四（假期輕量）", "half": false, "focus": "課題3 天氣與生活：香港四季氣候特徵", "sources": ["3 天氣與生活.pdf", "關鍵字詞", "家長晚會（天氣與警告信號連結）"], "review": ["春季（3–5月）：較和暖，潮濕有霧。", "夏季（6–8月）：炎熱，雨量最多，間中有熱帶氣旋。", "秋季（9–11月）：清涼、乾爽，雨量較少。", "冬季（12–2月）：寒冷和乾燥，雨量最少。", "關鍵詞：氣候、潮濕、乾燥、天氣預報、警告訊號（警告圖示見天文台頁；筆記未列各信號細節）。"], "videos": [{"t": "BBC Bitesize：天氣與氣候", "u": "https://www.bbc.co.uk/bitesize/articles/zhrdwnb"}, {"t": "BBC Teach：天氣、氣候與季節", "u": "https://www.bbc.co.uk/teach/class-clips-video/articles/zdmdjsg"}, {"t": "香港天文台：各類警告圖示簡介", "u": "https://www.hko.gov.hk/tc/wxinfo/dailywx/warnlegend.htm"}], "practice": [{"type": "mc", "prompt": "香港夏季大約是哪幾個月？", "options": ["6–8月", "12–2月", "3–5月", "9–11月"], "answer": 0, "explain": "溫習筆記。", "source": "3 天氣與生活.pdf"}, {"type": "fb", "prompt": "香港春季天氣較和暖，______有霧。", "answers": ["潮濕"], "explain": "潮濕有霧。", "source": "3 天氣與生活.pdf"}, {"type": "mc", "prompt": "香港哪一季雨量最少？", "options": ["冬季", "夏季", "春季", "雨季全部一樣"], "answer": 0, "explain": "冬季雨量最少。", "source": "3 天氣與生活.pdf"}, {"type": "tf", "prompt": "秋季天氣清涼、乾爽，雨量較少。", "answer": true, "explain": "溫習筆記。", "source": "3 天氣與生活.pdf"}, {"type": "mc", "prompt": "夏季間中會有？", "options": ["熱帶氣旋", "終年結冰", "極地風", "沙漠風暴"], "answer": 0, "explain": "溫習筆記。", "source": "3 天氣與生活.pdf"}], "wordDictation": ["氣候", "潮濕", "乾燥", "天氣預報", "警告訊號"], "sentenceDictation": ["香港夏季炎熱，雨量最多。", "冬季天氣寒冷和乾燥，雨量最少。"]}, {"date": "2026-12-25", "label": "25日 · 五（聖誕輕量）", "half": false, "focus": "聖誕輕量：四季對生活的影響＋防火／掃墓提示", "sources": ["3 天氣與生活.pdf"], "review": ["聖誕日：輕量溫習，不強求做完所有題。", "春季：衣物難乾、牆壁發霉、大霧影響視線 → 吸濕劑／抽濕機／慢駛。", "夏季：高温中暑、颱風、雷暴、暴雨水浸 → 多喝水、防風、離開水面、清理渠道。", "秋季乾燥易山火；掃墓要在化寶盆燃點冥鏹，待火種熄滅才離開。", "冬季：傷風感冒、長者心血管風險 → 禦寒衣物；小心電暖爐，電拖板勿過載。"], "videos": [{"t": "BBC Teach：天氣、氣候與季節", "u": "https://www.bbc.co.uk/teach/class-clips-video/articles/zdmdjsg"}, {"t": "新聞短片：郊外生火與山火危機（掃墓防火相關）", "u": "https://www.youtube.com/watch?v=bnfVoSRnFRs"}, {"t": "香港天文台：各類警告圖示簡介", "u": "https://www.hko.gov.hk/tc/wxinfo/dailywx/warnlegend.htm"}], "practice": [{"type": "mc", "prompt": "春季大霧影響視線時，駕車應？", "options": ["小心慢駛", "加快車速", "關掉車燈", "在橋上停车睡覺"], "answer": 0, "explain": "溫習筆記。", "source": "3 天氣與生活.pdf"}, {"type": "tf", "prompt": "雷暴時應立即離開水面。", "answer": true, "explain": "溫習筆記。", "source": "3 天氣與生活.pdf"}, {"type": "fb", "prompt": "秋季天氣乾燥，容易引起______。", "answers": ["山火"], "explain": "容易引起山火。", "source": "3 天氣與生活.pdf"}, {"type": "mc", "prompt": "掃墓時要注意？", "options": ["在化寶盆內燃點冥鏹，待火種熄滅後才離開", "把火種留在山坡", "只燒在草地中央", "不用理會火種"], "answer": 0, "explain": "溫習筆記。", "source": "3 天氣與生活.pdf"}], "wordDictation": ["防火", "掃墓", "危險", "耐熱"], "sentenceDictation": ["秋季天氣乾燥，不要在郊外留下火種。"]}, {"date": "2026-12-26", "label": "26日 · 六", "half": false, "focus": "課題3 複習＋節氣關鍵詞：清明、祭祖、修理農具、耕種、抗旱", "sources": ["3 天氣與生活.pdf", "8 中華文化面面觀.pdf（二十四節氣部分）", "關鍵字詞"], "review": ["把四季影響再對一次表。", "二十四節氣是古代曆法，反映季節氣候變化，指導農事。", "例子：雨水—修理農具、準備耕種；清明—掃墓、祭祖；小暑—煮涼茶；寒露—製作臘味；冬至—吃餃子、湯圓。", "關鍵詞抗旱、耕種與節氣／氣候有關；今日默寫相關詞。"], "videos": [{"t": "BBC Bitesize：天氣與氣候", "u": "https://www.bbc.co.uk/bitesize/articles/zhrdwnb"}, {"t": "BBC Teach：農曆新年／中華文化節慶", "u": "https://www.bbc.co.uk/teach/school-radio/articles/zp993j6"}], "practice": [{"type": "mc", "prompt": "「二十四節氣」主要作用之一是？", "options": ["反映季節氣候變化，指導農事", "計算巴士票價", "只用作畫畫", "取代地圖"], "answer": 0, "explain": "溫習筆記課題8。", "source": "8 中華文化面面觀.pdf"}, {"type": "fb", "prompt": "清明的傳統活動包括掃墓和______。", "answers": ["祭祖"], "explain": "掃墓、祭祖。", "source": "8 中華文化面面觀.pdf"}, {"type": "mc", "prompt": "雨水節氣的傳統活動包括？", "options": ["修理農具、準備耕種", "只吃雪糕", "填海造地", "學習地圖座標"], "answer": 0, "explain": "溫習筆記。", "source": "8 中華文化面面觀.pdf"}, {"type": "tf", "prompt": "掃墓時特別容易引起山火，是因為秋季天氣乾燥，若留下火種易釀山火。", "answer": true, "explain": "課題3溫習筆記。", "source": "3 天氣與生活.pdf"}, {"type": "mc", "prompt": "冬至的傳統習俗例子是？", "options": ["吃餃子、湯圓", "修理農具", "填海", "發展新市鎮"], "answer": 0, "explain": "溫習筆記。", "source": "8 中華文化面面觀.pdf"}], "wordDictation": ["清明", "祭祖", "修理農具", "耕種", "抗旱"], "sentenceDictation": ["清明時節人們會掃墓和祭祖。", "雨水時節農民會修理農具，準備耕種。"]}, {"date": "2026-12-27", "label": "27日 · 日", "half": false, "focus": "課題4 人與環境：地球形狀、七大洲四大洋", "sources": ["温习笔记 地球是我家.pdf", "地球是我家.pdf"], "review": ["地球像球體；藍色是海洋，綠色和棕色是陸地。", "表面大部分是海洋，小部分是陸地。", "七大洲、四大洋（課本）。最大洲：亞洲；最小洲：大洋洲。最大洋：太平洋；最小洋：北冰洋。", "中國位於亞洲，面對太平洋。", "觀看 BBC 時若提到五大洋（含南冰洋），以課本「四大洋」作答考試。"], "videos": [{"t": "BBC Bitesize：七大洲", "u": "https://www.bbc.co.uk/bitesize/topics/zsw4kty"}, {"t": "BBC Bitesize：五大洋（課本寫四大洋，觀看時對照）", "u": "https://www.bbc.co.uk/bitesize/articles/zkr8jsg"}, {"t": "BBC Teach：世界地理短片", "u": "https://www.bbc.co.uk/teach/class-clips-video/articles/zkk6t39"}, {"t": "地理短片：七大洲與三大洋（課本寫四大洋，觀看時對照）", "u": "https://www.youtube.com/watch?v=8qM6CQZqpDQ"}], "practice": [{"type": "mc", "prompt": "地球的形狀像？", "options": ["球體", "立方體", "三角形", "圓柱"], "answer": 0, "explain": "溫習筆記。", "source": "地球是我家溫習筆記"}, {"type": "fb", "prompt": "地球有______大洲和四大洋。", "answers": ["七", "7"], "explain": "七大洲四大洋。", "source": "地球是我家溫習筆記"}, {"type": "mc", "prompt": "最大的大洲是？", "options": ["亞洲", "歐洲", "大洋洲", "南極洲"], "answer": 0, "explain": "溫習筆記。", "source": "地球是我家溫習筆記"}, {"type": "mc", "prompt": "最大的大洋是？", "options": ["太平洋", "大西洋", "北冰洋", "印度洋"], "answer": 0, "explain": "溫習筆記。", "source": "地球是我家溫習筆記"}, {"type": "tf", "prompt": "中國位於亞洲，面對太平洋。", "answer": true, "explain": "溫習筆記。", "source": "地球是我家溫習筆記"}], "wordDictation": ["地圖", "氣候", "地勢", "潮濕", "乾燥"], "sentenceDictation": ["地球表面大部分是海洋，小部分是陸地。", "中國位於亞洲，面對太平洋。"]}, {"date": "2026-12-28", "label": "28日 · 一", "half": false, "focus": "課題4：五種自然環境的氣候特徵", "sources": ["温习笔记 地球是我家.pdf", "地球是我家.pdf"], "review": ["極地：極為寒冷，很少下雨，終年結冰。", "熱帶雨林：炎熱潮濕，雨量很多。", "草原：地勢平坦，天氣乾燥，降雨集中在夏季。", "沙漠：全年高温，乾旱少雨，日夜温差大。", "山脈：許多高山相連，地勢愈高，氣温愈低。", "熱帶雨林物種較多，因為氣候穩定、全年高温多雨。"], "videos": [{"t": "BBC Teach：雨林與沙漠", "u": "https://www.bbc.co.uk/teach/class-clips-video/articles/z3yxcxs"}, {"t": "BBC Bitesize：甚麼是生物群系？", "u": "https://www.bbc.co.uk/bitesize/articles/z2kj2v4"}, {"t": "地理短片：七大洲與三大洋（課本寫四大洋，觀看時對照）", "u": "https://www.youtube.com/watch?v=8qM6CQZqpDQ"}], "practice": [{"type": "mc", "prompt": "「極為寒冷，終年結冰」描述哪種自然環境？", "options": ["極地", "沙漠", "草原", "熱帶雨林"], "answer": 0, "explain": "溫習筆記。", "source": "地球是我家溫習筆記"}, {"type": "fb", "prompt": "熱帶雨林炎熱______，雨量很多。", "answers": ["潮濕"], "explain": "炎熱潮濕。", "source": "地球是我家溫習筆記"}, {"type": "mc", "prompt": "沙漠的氣候特徵是？", "options": ["全年高温，乾旱少雨，日夜温差大", "終年結冰", "全年低温多雨", "只有春天下雪"], "answer": 0, "explain": "溫習筆記。", "source": "地球是我家溫習筆記"}, {"type": "tf", "prompt": "地勢愈高，氣温愈低。", "answer": true, "explain": "山脈特徵。", "source": "地球是我家溫習筆記"}, {"type": "mc", "prompt": "哪種自然環境物種較多？", "options": ["熱帶雨林", "沙漠", "極地冰原中央", "全年無雨之地"], "answer": 0, "explain": "氣候穩定、高温多雨。", "source": "地球是我家溫習筆記"}], "wordDictation": ["乾燥", "潮濕", "氣候", "耐熱", "保育"], "sentenceDictation": ["沙漠全年高温，乾旱少雨，日夜温差大。", "熱帶雨林氣候穩定，全年高温多雨。"]}, {"date": "2026-12-29", "label": "29日 · 二", "half": false, "focus": "課題4：天然資源、適應環境、綠色生活（衣食住行）", "sources": ["温习笔记 地球是我家.pdf", "自然灾害.pdf（綠色生活 P.41–42）"], "review": ["天然資源：土地（耕地、林地、草地）、水（河流、湖泊）、礦產（銅、錫、煤、稀土）、海洋（海洋生物、石油）。", "適應例子：沙漠穿闊大長袍；極地穿皮毛；極地冰屋；沙漠沙磚厚牆；雨林用木筏；山脈用騾子運貨。", "綠色生活：追求低碳、環保、節能。衣：捐贈舊衣；食：少吃牛肉多吃菜；住：節約能源少開空調；行：短途步行。", "碳足印：人類活動直接或間接產生的温室氣體排放量。"], "videos": [{"t": "BBC Teach：雨林與沙漠", "u": "https://www.bbc.co.uk/teach/class-clips-video/articles/z3yxcxs"}, {"t": "BBC Bitesize：居住與聚落（發展概念）", "u": "https://www.bbc.co.uk/bitesize/articles/zfk72v4"}, {"t": "BBC Teach：世界地理短片", "u": "https://www.bbc.co.uk/teach/class-clips-video/articles/zkk6t39"}], "practice": [{"type": "mc", "prompt": "下列哪項是土地資源例子？", "options": ["耕地、林地、草地", "只有石油", "只有鋼琴", "只有地圖標題"], "answer": 0, "explain": "溫習筆記。", "source": "地球是我家溫習筆記"}, {"type": "fb", "prompt": "綠色生活是追求低碳、環保和______的生活方式。", "answers": ["節能"], "explain": "自然灾害／地球簡報。", "source": "自然灾害.pdf"}, {"type": "mc", "prompt": "極地建屋常用冰塊，作用是？", "options": ["阻擋寒風，保持室內温度", "用來煮飯", "用來填海", "用來種水稻"], "answer": 0, "explain": "溫習筆記。", "source": "地球是我家溫習筆記"}, {"type": "tf", "prompt": "短途可以步行，減少乘搭交通工具，有助實踐綠色生活。", "answer": true, "explain": "衣食住行例子。", "source": "自然灾害.pdf"}, {"type": "mc", "prompt": "沙漠居民穿闊大長袍，主要為了？", "options": ["避免曬傷", "增加山火", "填海", "畫地圖"], "answer": 0, "explain": "溫習筆記。", "source": "地球是我家溫習筆記"}], "wordDictation": ["保育", "開發", "生活設施", "居住環境", "接納"], "sentenceDictation": ["我們應該實踐低碳的綠色生活。", "沙漠居民穿闊大的長袍，避免曬傷。"]}, {"date": "2026-12-30", "label": "30日 · 三", "half": false, "focus": "課題8 中華文化：傳統美德、節氣、服裝、飲食、四合院", "sources": ["8 中華文化面面觀.pdf", "關鍵字詞"], "review": ["傳統美德：謙遜、勤勞、堅毅（故事如三人行必有我師、聞雞起舞、囊螢映雪等）。", "服裝：漢袍服交疊；唐女裝低領大袖；明上襦下裙；清長衫馬褂等。", "飲食：圍坐圓桌、長輩上座、碗筷、飯後喝茶；烹調蒸炒煮炸；餐桌禮儀。", "四合院：東南西北房屋圍成方形院子，體現重視家庭、家族團結；傳統建築：木結構、磚瓦屋頂、雕刻壁畫；榫卯不用釘子。"], "videos": [{"t": "BBC Teach：農曆新年／中華文化節慶", "u": "https://www.bbc.co.uk/teach/school-radio/articles/zp993j6"}, {"t": "BBC Teach YouTube：Chinese New Year", "u": "https://www.youtube.com/watch?v=7YA9fwm4s8M"}, {"t": "地理短片：七大洲與三大洋（課本寫四大洋，觀看時對照）", "u": "https://www.youtube.com/watch?v=8qM6CQZqpDQ"}], "practice": [{"type": "mc", "prompt": "四合院體現中華民族哪些特性？", "options": ["重視家庭、家族團結", "只喜歡填海", "只要個人獨居", "取消祭祖"], "answer": 0, "explain": "溫習筆記。", "source": "8 中華文化面面觀.pdf"}, {"type": "fb", "prompt": "傳統建築常見______和壁畫。", "answers": ["雕刻"], "explain": "雕刻壁畫。", "source": "8 中華文化面面觀.pdf"}, {"type": "mc", "prompt": "文房四寶是？", "options": ["紙、筆、墨、硯", "琴棋書畫", "衣食住行", "春夏秋冬"], "answer": 0, "explain": "溫習筆記。", "source": "8 中華文化面面觀.pdf"}, {"type": "tf", "prompt": "傳統木結構可用榫卯技術，不需釘子。", "answer": true, "explain": "溫習筆記。", "source": "8 中華文化面面觀.pdf"}, {"type": "mc", "prompt": "吃飯時應讓誰先起筷？", "options": ["長輩", "最小的弟妹先", "先玩手機的人", "先離開的人"], "answer": 0, "explain": "餐桌禮儀。", "source": "8 中華文化面面觀.pdf"}], "wordDictation": ["四合院", "雕刻", "壁畫", "琵琶", "古箏"], "sentenceDictation": ["四合院是整個家族聚居的地方。", "我國傳統建築常有雕刻和壁畫。"]}, {"date": "2026-12-31", "label": "31日 · 四", "half": false, "focus": "課題8 藝術文化＋全範圍總複習／模擬", "sources": ["8 中華文化面面觀.pdf", "Exam_Notice.pdf", "關鍵字詞全表", "課題1–4筆記"], "review": ["中樂：笛、琵琶、鼓、古箏、二胡。戲曲：京劇、粵劇、崑劇。", "書法字體：篆隸楷草行；書法家如王羲之《蘭亭序》。國畫結合繪畫與書法。", "文學：唐詩黃金時代；四大名著《三國演義》《水滸傳》《西遊記》《紅樓夢》。", "模擬檢查：課題1地圖、2發展保育、3天氣生活、4地球與環境、8中華文化；35個關鍵詞薄弱項。", "考試形式含選擇、配對、是非、排序、填充、短答、長答、情境、看圖等；卷長30分鐘。"], "videos": [{"t": "BBC Teach YouTube：Chinese New Year", "u": "https://www.youtube.com/watch?v=7YA9fwm4s8M"}, {"t": "BBC Teach：地圖（圖例、符號、座標）", "u": "https://www.bbc.co.uk/teach/class-clips-video/articles/zdwhpg8"}, {"t": "BBC Bitesize：七大洲", "u": "https://www.bbc.co.uk/bitesize/topics/zsw4kty"}, {"t": "BBC Bitesize：天氣與氣候", "u": "https://www.bbc.co.uk/bitesize/articles/zhrdwnb"}], "practice": [{"type": "mc", "prompt": "人文科中期評估日期是？", "options": ["2027年1月6日", "2027年1月11日", "2026年12月25日", "2027年1月12日"], "answer": 0, "explain": "考試通知時間表。", "source": "Exam_Notice"}, {"type": "mc", "prompt": "評估課本範圍是？", "options": ["4A 課題1至4及8", "只課題8", "課題5至7", "全部下學期"], "answer": 0, "explain": "附件評估範圍。", "source": "Exam_Notice"}, {"type": "fb", "prompt": "人文科卷長______分鐘。", "answers": ["30", "30分鐘"], "explain": "附件寫卷長30分鐘。", "source": "Exam_Notice"}, {"type": "mc", "prompt": "下列哪項是中國傳統樂器？", "options": ["琵琶、古箏", "電子微波爐", "填海機", "只有鋼琴"], "answer": 0, "explain": "溫習筆記。", "source": "8 中華文化面面觀.pdf"}, {"type": "tf", "prompt": "小朋友可以自行清空錯題簿。", "answer": false, "explain": "只有家長模式可清空。", "source": "家長要求"}, {"type": "mc", "prompt": "「中國四大名著」不包括？", "options": ["唐詩三百首", "三國演義", "水滸傳", "紅樓夢"], "answer": 0, "explain": "四大名著是三國、水滸、西遊、紅樓。", "source": "8 中華文化面面觀.pdf"}], "wordDictation": ["琵琶", "古箏", "四合院", "土地不足", "天氣預報", "警告訊號", "保育", "清明"], "sentenceDictation": ["人文科評估範圍包括課題一至四及八。", "我們要認真溫習關鍵詞和課本重點。"]}]};
+const HumApp = (() => {
+  const PFX = "jamieHum2026_";
+  const FIRST_KEY = "jamieHumFirst2026";
+  let dayIndex = 0;
+  const load = (k, def) => { try { const v = localStorage.getItem(PFX+k); return v ? JSON.parse(v) : def; } catch(e){ return def; } };
+  const save = (k, v) => { try { localStorage.setItem(PFX+k, JSON.stringify(v)); } catch(e){} };
+  const firstAll = () => { try { const v = JSON.parse(localStorage.getItem(FIRST_KEY) || "{}"); return (v && typeof v === "object") ? v : {}; } catch(e){ return {}; } };
+  const firstGet = id => firstAll()[id] || null;
+  const firstPut = rec => { const all = firstAll(); if (!all[rec.id]) { all[rec.id] = rec; try { localStorage.setItem(FIRST_KEY, JSON.stringify(all)); } catch(e){} } return all[rec.id]; };
+  const firstRetry = (id, r) => { const all = firstAll(); const rec = all[id]; if (!rec) return null; rec.retries = rec.retries || []; rec.retries.push(r); try { localStorage.setItem(FIRST_KEY, JSON.stringify(all)); } catch(e){} return rec; };
+  const nowStr = () => { const t = new Date(); const p = n => String(n).padStart(2,"0"); return t.getFullYear()+"-"+p(t.getMonth()+1)+"-"+p(t.getDate())+" "+p(t.getHours())+":"+p(t.getMinutes()); };
+  const days = () => HUM_DATA.days;
+  const dcur = () => days()[dayIndex];
+  const doneMap = () => load("done_"+dcur().date, {});
+  const setDone = (task, val) => { const m = doneMap(); m[task]=!!val; save("done_"+dcur().date, m); paintDays(); };
+  const mistakes = () => load("mistakes", []);
+  const addMistake = (item) => { const list = mistakes(); const i = list.findIndex(x => x.id===item.id); if (i>=0) list[i] = Object.assign({}, list[i], item, {given: list[i].given !== undefined ? list[i].given : item.given}); else list.push(item); save("mistakes", list); renderMistake(); };
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const norm = s => String(s||'').trim().replace(/\s+/g,'');
+  function retryListHTML(rec){ return (rec.retries||[]).map((r,k)=>'<div class="ritem '+(r.ok?'good':'no')+'">重做 '+(k+1)+'：'+esc(r.given===""?"（空白）":r.given)+' → '+(r.ok?'✅ 對':'❌ 錯')+'</div>').join(''); }
+  function retryBoxHTML(rec, mcOpts){
+    const p = "hrt_" + rec.id.replace(/[^\w\u4e00-\u9fff]/g,"_");
+    let h = '<div class="retrybox" id="'+p+'_box"><div class="rh">🔁 在這裏重做。上面的第一次答案會保留。</div>';
+    if (mcOpts) h += '<div class="opts">'+mcOpts.map((o,j)=>'<label><input type="radio" name="'+p+'_r" value="'+j+'"><span>'+esc(o)+'</span></label>').join('')+'</div>';
+    else h += '<input type="text" id="'+p+'_rin" autocomplete="off" placeholder="在這裏重做">';
+    h += ' <button class="small sec" data-hum-retry="'+esc(rec.id)+'">重做</button><div class="rlist">'+retryListHTML(rec)+'</div></div>';
+    return h;
+  }
+  function applyQLock(rec, qi, q){
+    const fb = document.getElementById('hfb'+qi); if (!fb) return;
+    const box = fb.closest('.q');
+    if (q.type==='mc' || q.type==='tf') {
+      document.querySelectorAll('input[name="hq'+qi+'"]').forEach(r => { if (String(r.value)===String(rec.sel)) r.checked=true; r.disabled=true; });
+    } else {
+      const inp = document.getElementById('hin'+qi); if (inp){ inp.value=rec.raw; inp.readOnly=true; inp.classList.add('locked'); }
+    }
+    if (box){ const b=box.querySelector('button[data-hum-check]'); if (b){ b.disabled=true; b.textContent='🔒 已鎖定'; } }
+    fb.className = rec.ok ? 'fb good' : 'fb no';
+    fb.innerHTML = (rec.ok ? '✅ 正確！' : '❌ 第一次答案：'+esc(rec.given===""?"（空白）":rec.given)+'<br>正確答案：'+esc(rec.correctText)+' ') + '<span class="locktag">🔒 第一次已鎖定</span><div class="expl">'+esc(rec.explain||'')+'</div>';
+    if (!rec.ok) {
+      const pid = 'hrt_'+rec.id.replace(/[^\w\u4e00-\u9fff]/g,'_')+'_box';
+      if (!document.getElementById(pid)) fb.insertAdjacentHTML('afterend', retryBoxHTML(rec, (q.type==='mc'||q.type==='tf')?(q.type==='tf'?['正確','錯誤']:q.options):null));
+      else document.getElementById(pid).querySelector('.rlist').innerHTML = retryListHTML(rec);
+    }
+  }
+  function applyDictLock(rec, kind, i){
+    const prefix = kind==='word'?'cw':'cs';
+    const inp = document.getElementById(prefix+i); const fb = document.getElementById(prefix+'fb'+i); if (!inp||!fb) return;
+    inp.value = rec.raw; inp.readOnly = true; inp.classList.add('locked');
+    fb.className = rec.ok ? 'fb good' : 'fb no';
+    fb.innerHTML = (rec.ok?'✅ 正確':'❌ 第一次：'+esc(rec.given===""?"（空白）":rec.given)+' · 答案：'+esc(rec.correctText)) + ' <span class="locktag">🔒</span>';
+    if (!rec.ok){
+      const id = 'hrt_'+rec.id.replace(/[^\w\u4e00-\u9fff]/g,'_')+'_box';
+      if (!document.getElementById(id)) fb.insertAdjacentHTML('afterend', retryBoxHTML(rec, null));
+      else document.getElementById(id).querySelector('.rlist').innerHTML = retryListHTML(rec);
+    }
+  }
+  function paintDays(){
+    const el = document.getElementById('humDays'); if (!el) return;
+    let doneAll=0, totalAll=0;
+    el.innerHTML = days().map((d,i)=>{
+      const m = load('done_'+d.date, {});
+      const tasks = ['review','practice','words','sents','mist'];
+      const done = tasks.filter(t=>m[t]).length; doneAll+=done; totalAll+=tasks.length;
+      const pct = Math.round(done/tasks.length*100);
+      return '<button data-i="'+i+'" class="'+(i===dayIndex?'active':'')+'"><span class="t">'+esc(d.label)+(d.half?' · 半天':'')+'</span><span style="font-size:13px">'+esc(d.focus)+'</span><div class="bar"><i style="width:'+pct+'%"></i></div></button>';
+    }).join('');
+    el.querySelectorAll('button').forEach(b => b.onclick = () => { dayIndex=+b.dataset.i; save('curDay', dayIndex); paintDays(); renderDay(); });
+    const pct = totalAll? Math.round(doneAll/totalAll*100):0;
+    const bar = document.getElementById('humOverallBar'); if (bar) bar.style.width=pct+'%';
+    const txt = document.getElementById('humOverallTxt'); if (txt) txt.textContent = pct+'% 人文任務完成（本機）';
+  }
+  function section(id, title, mins, checked, body){
+    return '<div class="card"><div class="taskhead"><label class="done"><input type="checkbox" data-hum-done="'+id+'" '+(checked?'checked':'')+'> ✅</label><div><b>'+title+'</b> · '+mins+' 分鐘</div></div>'+body+'</div>';
+  }
+  function renderDay(){
+    const d = dcur(); const dm = doneMap();
+    let h = '';
+    if (d.videos && d.videos.length){
+      h += section('video', '▶ 紀錄片／影片', 8, !!dm.video,
+        '<p>按連結在新分頁打開。看完用自己的話說出三個重點。</p><div class="videos">'+
+        d.videos.map(v=>'<a href="'+v.u+'" target="_blank" rel="noopener">'+esc(v.t)+'</a>').join('')+'</div>');
+    }
+    h += section('review', '重點溫習', 10, !!dm.review, '<ul>'+d.review.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul><p class="expl">來源：'+(d.sources||[]).map(esc).join('；')+'</p>');
+    let pq='';
+    d.practice.forEach((q,qi)=>{
+      pq += '<div class="q"><div class="qt">'+esc(q.prompt)+'</div>';
+      if (q.type==='mc' || q.type==='tf'){
+        const useOpts = q.type==='tf' ? ['正確','錯誤'] : q.options;
+        pq += '<div class="opts">'+useOpts.map((o,j)=>'<label><input type="radio" name="hq'+qi+'" value="'+j+'"><span>'+esc(o)+'</span></label>').join('')+'</div>';
+      } else {
+        pq += '<div style="margin:8px 0"><input type="text" id="hin'+qi+'" autocomplete="off" placeholder="輸入答案"></div>';
+      }
+      pq += '<button class="small" data-hum-check="'+qi+'">核對</button><div class="fb" id="hfb'+qi+'"></div></div>';
+    });
+    h += section('practice', '練習', 18, !!dm.practice, pq+'<button class="ok" id="humCheckAll">全部核對</button>');
+    let wd = '<p>按 🔊 聽，然後默寫。第一次按「核對默寫」後會鎖定。</p><div class="dict">';
+    (d.wordDictation||[]).forEach((w,wi)=>{
+      wd += '<div class="row"><button class="small sec" data-hum-speak="'+esc(w)+'">🔊</button> <input type="text" id="hw'+wi+'" autocomplete="off"> <span class="fb" id="hwfb'+wi+'"></span></div>';
+    });
+    wd += '</div><button class="small" id="humCheckWords">核對默寫</button><div class="fb" id="hwdmsg"></div>';
+    h += section('words', '詞語默寫', 12, !!dm.words, wd);
+    let sd = '<p>按 🔊 聽，然後默寫句子。</p><div class="dict">';
+    (d.sentenceDictation||[]).forEach((s,si)=>{
+      const text = typeof s==='string' ? s : s.text;
+      sd += '<div class="row"><button class="small sec" data-hum-speak="'+esc(text)+'">🔊</button> <input type="text" id="hs'+si+'" style="min-width:60%" autocomplete="off"> <span class="fb" id="hsfb'+si+'"></span></div>';
+    });
+    sd += '</div><button class="small" id="humCheckSents">核對句子</button><div class="fb" id="hsdmsg"></div>';
+    h += section('sents', '句子默寫', 10, !!dm.sents, sd);
+    h += section('mist', '錯題重溫', 10, !!dm.mist, '<p>請睇下面的錯題簿。第一次錯誤會保留，不會被重做蓋掉。</p>');
+    document.getElementById('humDayContent').innerHTML = h;
+    document.querySelectorAll('[data-hum-done]').forEach(cb => cb.onchange = () => setDone(cb.getAttribute('data-hum-done'), cb.checked));
+    document.querySelectorAll('[data-hum-check]').forEach(b => b.onclick = () => checkQ(+b.getAttribute('data-hum-check')));
+    const ca = document.getElementById('humCheckAll'); if (ca) ca.onclick = () => { d.practice.forEach((_,qi)=>checkQ(qi)); setDone('practice', true); };
+    document.querySelectorAll('[data-hum-speak]').forEach(b => b.onclick = () => { try { const u = new SpeechSynthesisUtterance(b.getAttribute('data-hum-speak')); u.lang='zh-HK'; speechSynthesis.speak(u);} catch(e){} });
+    const cw = document.getElementById('humCheckWords'); if (cw) cw.onclick = checkWords;
+    const cs = document.getElementById('humCheckSents'); if (cs) cs.onclick = checkSents;
+    d.practice.forEach((q,qi)=>{ const rec=firstGet(d.date+'_q'+qi); if (rec) applyQLock(rec, qi, q); });
+    (d.wordDictation||[]).forEach((w,wi)=>{ const rec=firstGet(d.date+'_w'+wi); if (rec) applyDictLock(rec,'word',wi); });
+    (d.sentenceDictation||[]).forEach((s,si)=>{ const rec=firstGet(d.date+'_s'+si); if (rec) applyDictLock(rec,'sent',si); });
+    document.querySelectorAll('[data-hum-retry]').forEach(b => b.onclick = () => retryFirst(b.getAttribute('data-hum-retry')));
+    renderMistake(); renderParentRecord();
+  }
+  function qMeta(q){
+    if (q.type==='tf') return {opts:['正確','錯誤'], answer: q.answer?0:1, correctText: q.answer?'正確':'錯誤'};
+    if (q.type==='mc') return {opts:q.options, answer:q.answer, correctText:q.options[q.answer]};
+    return {opts:null, answer:null, correctText:(q.answers||[])[0]||''};
+  }
+  function checkQ(qi){
+    const d=dcur(); const q=d.practice[qi]; const id=d.date+'_q'+qi;
+    if (firstGet(id)){ applyQLock(firstGet(id), qi, q); return; }
+    const meta=qMeta(q);
+    let ok=false, given='', raw='', selIdx=null, correctText=meta.correctText;
+    if (q.type==='mc' || q.type==='tf'){
+      const sel=document.querySelector('input[name="hq'+qi+'"]:checked');
+      if (!sel){ document.getElementById('hfb'+qi).textContent='請先選擇答案。'; return; }
+      selIdx=+sel.value; raw=sel.value; given=meta.opts[selIdx]; ok = selIdx===meta.answer;
+    } else {
+      const inp=document.getElementById('hin'+qi); raw=inp.value; given=raw;
+      if (!norm(given)){ document.getElementById('hfb'+qi).textContent='請先輸入答案。'; return; }
+      ok = (q.answers||[]).some(a => norm(a)===norm(given) || norm(given).includes(norm(a)) || norm(a).includes(norm(given)));
+    }
+    if (!ok) addMistake({id, date:d.date, kind:'練習', prompt:q.prompt, given, explain:'正確答案：'+correctText+'。'+(q.explain||'')});
+    const rec=firstPut({id, day:d.date, subject:'hum', kind:'practice', order:qi, question:q.prompt, qtype:q.type, sel:selIdx, raw, given, ok, correctText, explain:q.explain||'', at:nowStr(), retries:[]});
+    applyQLock(rec, qi, q);
+    document.querySelectorAll('[data-hum-retry]').forEach(b => b.onclick = () => retryFirst(b.getAttribute('data-hum-retry')));
+    renderParentRecord();
+  }
+  function checkWords(){
+    const d=dcur(); let right=0, wrong=0;
+    (d.wordDictation||[]).forEach((w,wi)=>{
+      const id=d.date+'_w'+wi; if (firstGet(id)){ applyDictLock(firstGet(id),'word',wi); if (firstGet(id).ok) right++; else wrong++; return; }
+      const inp=document.getElementById('hw'+wi); const raw=inp?inp.value:''; if (!norm(raw)) return;
+      const ok = norm(raw)===norm(w);
+      if (!ok) addMistake({id, date:d.date, kind:'默寫', prompt:'詞語默寫', given:raw, explain:'答案：'+w});
+      const rec=firstPut({id, day:d.date, subject:'hum', kind:'word', order:1000+wi, question:'詞語默寫 '+(wi+1), raw, given:raw, ok, correctText:w, at:nowStr(), retries:[]});
+      applyDictLock(rec,'word',wi); if (ok) right++; else wrong++;
+    });
+    document.querySelectorAll('[data-hum-retry]').forEach(b => b.onclick = () => retryFirst(b.getAttribute('data-hum-retry')));
+    const msg=document.getElementById('hwdmsg'); if (msg){ msg.className=wrong?'fb no':'fb good'; msg.textContent='對 '+right+' 題，要再練 '+wrong+' 題。'; }
+    setDone('words', true); renderParentRecord();
+  }
+  function checkSents(){
+    const d=dcur(); let right=0, wrong=0;
+    (d.sentenceDictation||[]).forEach((s,si)=>{
+      const text=typeof s==='string'?s:s.text; const id=d.date+'_s'+si;
+      if (firstGet(id)){ applyDictLock(firstGet(id),'sent',si); if (firstGet(id).ok) right++; else wrong++; return; }
+      const inp=document.getElementById('hs'+si); const raw=inp?inp.value:''; if (!norm(raw)) return;
+      const ok = norm(raw)===norm(text);
+      if (!ok) addMistake({id, date:d.date, kind:'句子', prompt:'句子默寫', given:raw, explain:'答案：'+text});
+      const rec=firstPut({id, day:d.date, subject:'hum', kind:'sentence', order:2000+si, question:'句子默寫 '+(si+1), raw, given:raw, ok, correctText:text, at:nowStr(), retries:[]});
+      applyDictLock(rec,'sent',si); if (ok) right++; else wrong++;
+    });
+    document.querySelectorAll('[data-hum-retry]').forEach(b => b.onclick = () => retryFirst(b.getAttribute('data-hum-retry')));
+    const msg=document.getElementById('hsdmsg'); if (msg){ msg.className=wrong?'fb no':'fb good'; msg.textContent='對 '+right+' 句，要再練 '+wrong+' 句。'; }
+    setDone('sents', true); renderParentRecord();
+  }
+  function retryFirst(id){
+    const rec=firstGet(id); if (!rec) return;
+    const p='hrt_'+id.replace(/[^\w\u4e00-\u9fff]/g,'_');
+    let given='', ok=false, raw='';
+    const radios=document.querySelectorAll('input[name="'+p+'_r"]');
+    if (radios.length){
+      const sel=[...radios].find(r=>r.checked); if (!sel) return;
+      raw=sel.value; given=sel.parentElement.querySelector('span').textContent; ok = given === rec.correctText;
+    } else {
+      const inp=document.getElementById(p+'_rin'); if (!inp) return; raw=inp.value; given=raw; ok = norm(raw)===norm(rec.correctText);
+    }
+    const nr=firstRetry(id,{given, ok, at:nowStr()});
+    const box=document.getElementById(p+'_box'); if (box) box.querySelector('.rlist').innerHTML=retryListHTML(nr);
+    renderParentRecord();
+  }
+  function renderMistake(){
+    const list=mistakes();
+    let h='<h3>📕 錯題簿（人文）</h3>'+(parentMode?'<button class="small bad" id="humClearMist">🗑 清空（家長）</button>':'<p class="parentonly">🔒 只有家長可以清空或刪除錯題。</p>');
+    if (!list.length) h+='<p style="color:var(--muted)">暫時未有錯題。</p>';
+    else list.slice().reverse().forEach(m=>{
+      h+='<div class="mk"><span class="tag">'+esc(m.kind)+'</span><span class="tag">'+esc(m.date)+'</span><div style="font-weight:700;margin-top:4px">'+esc(m.prompt)+'</div>';
+      if (m.given!==undefined) h+='<div style="font-size:15px">第一次答案：'+esc(m.given===""?"（空白）":m.given)+' 🔒</div>';
+      h+='<div class="expl">'+esc(m.explain||'')+'</div></div>';
+    });
+    const el=document.getElementById('humMistakeBook'); if (el) el.innerHTML=h;
+    const clr=document.getElementById('humClearMist'); if (clr) clr.onclick=()=>{ if (confirm('確定清空所有人文錯題？')){ save('mistakes',[]); renderMistake(); }};
+  }
+  function renderParentRecord(){
+    const el=document.getElementById('humParentRecord'); if (!el) return;
+    if (!parentMode){ el.style.display='none'; return; }
+    el.style.display='';
+    const rows=Object.values(firstAll()).filter(r=>r.subject==='hum').sort((a,b)=> (a.day+''+a.order).localeCompare(b.day+''+b.order));
+    let h='<h3>📋 家長紀錄 — 人文第一次答案</h3><table><tr><th>日期</th><th>類型</th><th>題目</th><th>第一次答案</th><th>對錯</th><th>正確答案</th><th>重做</th></tr>';
+    rows.forEach(r=>{
+      h+='<tr><td>'+esc(r.day)+'</td><td>'+esc(r.kind)+'</td><td>'+esc(r.question)+'</td><td>'+esc(r.given===""?"（空白）":r.given)+'</td><td class="'+(r.ok?'good':'no')+'">'+(r.ok?'✅':'❌')+'</td><td>'+esc(r.correctText)+'</td><td>'+(r.retries||[]).length+'</td></tr>';
+    });
+    h+='</table>'; el.innerHTML=h;
+  }
+  function show(){ dayIndex = load('curDay', 0) || 0; if (dayIndex >= days().length) dayIndex=0; paintDays(); renderDay(); }
+  return { show, renderParentRecord };
+})();
+
+
+
+
 /* eng/chi parent refresh hook */
 (function(){
   const _btn = document.getElementById('parentBtn');
@@ -1989,8 +2227,10 @@ const ChiApp = (() => {
       old();
       try { if (curSub==='english') EngApp.show(); } catch(e){}
       try { if (curSub==='chinese') ChiApp.show(); } catch(e){}
+      try { if (curSub==='hum') HumApp.show(); } catch(e){}
       try { EngApp.renderParentRecord(); } catch(e){}
       try { ChiApp.renderParentRecord(); } catch(e){}
+      try { HumApp.renderParentRecord(); } catch(e){}
     };
   }
 })();
