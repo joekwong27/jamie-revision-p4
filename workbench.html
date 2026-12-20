@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2f6fd6">
+<title>Jamie 工作台 · 培僑書院 四年級</title>
+<style>
+:root{--bg:#f3f8ff;--card:#fff;--pri:#2f6fd6;--pri2:#1f4f9e;--ok:#1f9d55;--bad:#d64545;--soft:#e8f0fc;--warn:#fff4d6;--ink:#1f2a3a;--muted:#5b6b82;--line:#dbe5f3;
+--c-rev:#dbeafe;--c-rev-i:#1d4ed8;--c-half:#fef3c7;--c-half-i:#92400e;--c-hol:#ffe4e6;--c-hol-i:#be123c;--c-exam:#ede9fe;--c-exam-i:#6d28d9;--c-eca:#ccfbf1;--c-eca-i:#0f766e;--c-sch:#dcfce7;--c-sch-i:#166534;--c-par:#ffedd5;--c-par-i:#9a3412;}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","PingFang HK","Noto Sans TC","Microsoft JhengHei","Heiti TC",sans-serif;font-size:17px;line-height:1.5}
+a{color:var(--pri2)}
+.top{background:linear-gradient(135deg,#2f6fd6,#1f4f9e);color:#fff;padding:18px 16px 14px}
+.top .in{max-width:1180px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px}
+.top h1{margin:0;font-size:26px;letter-spacing:.5px}
+.top .sub{opacity:.92;font-size:15px}
+.top .who{margin-left:auto;font-size:15px;background:rgba(255,255,255,.16);padding:6px 12px;border-radius:999px}
+nav.tabs{position:sticky;top:0;z-index:20;background:#fff;border-bottom:1px solid var(--line);box-shadow:0 2px 6px rgba(31,79,158,.06)}
+nav.tabs .in{max-width:1180px;margin:0 auto;display:flex;gap:6px;overflow-x:auto;padding:8px 12px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+nav.tabs .in::-webkit-scrollbar{display:none}
+nav.tabs button{flex:0 0 auto;border:0;background:transparent;color:var(--pri2);font:inherit;font-weight:700;padding:9px 14px;border-radius:999px;cursor:pointer;min-height:44px;white-space:nowrap}
+nav.tabs button.on{background:var(--pri);color:#fff}
+main{max-width:1180px;margin:0 auto;padding:14px 14px 60px}
+.view{display:none}
+.view.on{display:block}
+.card{background:var(--card);border-radius:16px;padding:16px;margin:0 0 14px;box-shadow:0 1px 3px rgba(31,79,158,.08);border:1px solid #eef3fb}
+.card h2{margin:0 0 10px;font-size:21px;color:var(--pri2)}
+.card h3{margin:12px 0 6px;font-size:18px}
+.muted{color:var(--muted)}
+.small{font-size:14px}
+.grid{display:grid;gap:14px}
+.grid>*,.hero>*{min-width:0}
+.pill{white-space:normal}
+.list li{flex-wrap:wrap}
+.list li>span{min-width:0}
+.g2{grid-template-columns:1fr 1fr}
+.g3{grid-template-columns:repeat(3,1fr)}
+.hero{display:grid;grid-template-columns:1.4fr 1fr;gap:14px}
+.stat{display:flex;flex-direction:column;gap:2px;background:var(--soft);border-radius:12px;padding:10px 12px}
+.stat b{font-size:24px;color:var(--pri2)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:8px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;background:var(--pri);color:#fff;text-decoration:none;border:0;border-radius:12px;padding:10px 16px;font:inherit;font-weight:700;cursor:pointer;min-height:44px}
+.btn.sec{background:#fff;color:var(--pri2);border:1.5px solid var(--pri)}
+.btn.danger{background:#fff;color:var(--bad);border:1.5px solid #f0b4b4}
+.btn.small{padding:6px 10px;min-height:36px;font-size:14px;border-radius:9px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.subj{display:flex;flex-direction:column;gap:8px;border-radius:16px;padding:14px;background:#fff;border:1px solid #e6edf8;text-decoration:none;color:inherit;min-height:120px}
+.subj .ico{font-size:30px}
+.subj .nm{font-size:20px;font-weight:800;color:var(--pri2)}
+.subj .meta{font-size:14px;color:var(--muted)}
+.bar{height:9px;background:#e6edf8;border-radius:99px;overflow:hidden}
+.bar>i{display:block;height:100%;background:linear-gradient(90deg,#4f8df0,#2f6fd6)}
+.subj .go{margin-top:auto;font-weight:700;color:var(--pri)}
+table{width:100%;border-collapse:collapse;font-size:16px}
+th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-size:14px;font-weight:700}
+tr.past td{color:#8a97aa}
+.pill{display:inline-block;border-radius:999px;padding:1px 9px;font-size:13px;font-weight:700;white-space:normal;max-width:100%}
+.p-exam{background:var(--c-exam);color:var(--c-exam-i)}
+.p-rev{background:var(--c-rev);color:var(--c-rev-i)}
+.p-half{background:var(--c-half);color:var(--c-half-i)}
+.p-hol{background:var(--c-hol);color:var(--c-hol-i)}
+.p-eca{background:var(--c-eca);color:var(--c-eca-i)}
+.p-sch{background:var(--c-sch);color:var(--c-sch-i)}
+.p-par{background:var(--c-par);color:var(--c-par-i)}
+.list{list-style:none;margin:0;padding:0}
+.list li{display:flex;gap:10px;padding:9px 0;border-bottom:1px dashed var(--line);align-items:flex-start}
+.list li:last-child{border-bottom:0}
+.list .d{flex:0 0 92px;font-weight:700;color:var(--pri2)}
+.calhead{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.calhead h2{margin:0;flex:1 1 auto}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.cal .wd{text-align:center;font-weight:700;color:var(--muted);font-size:14px;padding:4px 0}
+.cal .wd.we{color:#be123c}
+.day{min-height:112px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:5px;cursor:pointer;display:flex;flex-direction:column;gap:3px;overflow:hidden;text-align:left;font:inherit;color:inherit}
+.day.out{background:transparent;border-color:transparent;cursor:default}
+.day.today{outline:3px solid var(--pri);outline-offset:-1px}
+.day.sel{box-shadow:0 0 0 3px #93c5fd}
+.day .n{font-weight:800;font-size:15px;display:flex;justify-content:space-between}
+.day .n small{font-weight:500;color:var(--muted);font-size:11px}
+.ev{font-size:12px;line-height:1.25;border-radius:5px;padding:1px 4px;white-space:normal;overflow-wrap:anywhere}
+.ev.rev{background:var(--c-rev);color:var(--c-rev-i)}
+.ev.half{background:var(--c-half);color:var(--c-half-i)}
+.ev.hol{background:var(--c-hol);color:var(--c-hol-i)}
+.ev.exam{background:var(--c-exam);color:var(--c-exam-i)}
+.ev.eca,.ev.sport,.ev.arch,.ev.music,.ev.online{background:var(--c-eca);color:var(--c-eca-i)}
+.ev.school{background:var(--c-sch);color:var(--c-sch-i)}
+.ev.parent{background:var(--c-par);color:var(--c-par-i)}
+.dots{display:none;gap:3px;flex-wrap:wrap}
+.dot{width:7px;height:7px;border-radius:50%;display:inline-block}
+.dot.rev{background:#3b82f6}.dot.half{background:#f59e0b}.dot.hol{background:#f43f5e}.dot.exam{background:#8b5cf6}
+.dot.eca,.dot.sport,.dot.arch,.dot.music,.dot.online{background:#14b8a6}.dot.school{background:#22c55e}.dot.parent{background:#f97316}
+.legend{display:flex;flex-wrap:wrap;gap:6px 12px;margin:10px 0 0;font-size:14px}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.legend i{width:14px;height:14px;border-radius:4px;display:inline-block}
+.detail li .d{flex-basis:auto}
+form.f{display:grid;gap:10px}
+form.f .fr{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+label.l{display:flex;flex-direction:column;gap:4px;font-size:14px;font-weight:700;color:var(--muted)}
+input,select,textarea{font:inherit;font-size:16px;padding:9px 10px;border:1.5px solid #c9d6ea;border-radius:10px;background:#fff;color:var(--ink);min-height:44px;width:100%}
+textarea{min-height:80px;resize:vertical}
+.note{background:var(--warn);border-radius:12px;padding:10px 12px;font-size:15px}
+.locked{text-align:center;padding:20px 10px}
+.item-actions{margin-left:auto;display:flex;gap:6px}
+footer{max-width:1180px;margin:0 auto;padding:0 14px 30px;color:var(--muted);font-size:13px}
+@media (max-width:900px){
+  .hero{grid-template-columns:1fr}
+  .g3{grid-template-columns:repeat(2,1fr)}
+}
+@media (max-width:640px){
+  nav.tabs .in{flex-wrap:wrap;overflow-x:visible;gap:4px 2px;padding:6px 6px}
+  nav.tabs button{padding:8px 10px;font-size:15px;min-height:40px}
+  body{font-size:16px}
+  .top h1{font-size:22px}
+  .top .who{margin-left:0}
+  main{padding:10px 8px 50px}
+  .card{padding:13px;border-radius:14px}
+  .g2,.g3{grid-template-columns:1fr}
+  .stats{grid-template-columns:repeat(3,1fr);gap:6px}
+  .stat b{font-size:20px}
+  .g3.subjects{grid-template-columns:1fr 1fr}
+  .cal{gap:3px}
+  .day{min-height:58px;padding:3px;border-radius:8px;align-items:stretch}
+  .day .n{font-size:14px}
+  .day .n small{display:none}
+  .day .ev{display:none}
+  .day .dots{display:flex}
+  table.exams thead{display:none}
+  table.exams,table.exams tbody,table.exams tr,table.exams td{display:block;width:100%}
+  table.exams tr{border:1px solid var(--line);border-radius:12px;padding:6px 8px;margin-bottom:8px}
+  table.exams td{border:0;padding:2px 0}
+  table.exams td::before{content:attr(data-l) "：";color:var(--muted);font-size:13px;margin-right:4px}
+  .list .d{flex-basis:78px}
+}
+</style>
+</head>
+<body>
+<header class="top"><div class="in">
+  <div><h1>🎒 Jamie 工作台</h1><div class="sub">培僑書院 · 四年級 · 2026–27 學年</div></div>
+  <div class="who" id="todayWho"></div>
+</div></header>
+<nav class="tabs" aria-label="工作台分頁"><div class="in" id="tabs">
+  <button data-v="home">🏠 主頁</button>
+  <button data-v="learn">📚 學習</button>
+  <button data-v="revise">📝 溫習</button>
+  <button data-v="exams">🧾 考試</button>
+  <button data-v="eca">🎨 課外活動</button>
+  <button data-v="cal">📅 日曆</button>
+  <button data-v="parent">👪 家長</button>
+</div></nav>
+
+<main>
+<!-- ================= HOME ================= -->
+<section class="view" id="v-home">
+  <div class="hero">
+    <div class="card">
+      <h2 id="helloT">你好，Jamie！</h2>
+      <div id="todayLine" class="muted"></div>
+      <div class="stats">
+        <div class="stat"><span class="small muted">距離中期評估</span><b id="cdExam">–</b></div>
+        <div class="stat"><span class="small muted">今日溫習</span><b id="todayRev">–</b></div>
+        <div class="stat"><span class="small muted">本機溫習進度</span><b id="allPct">–</b></div>
+      </div>
+      <div class="row" style="margin-top:12px">
+        <a class="btn" href="./">▶ 開始今日溫習</a>
+        <button class="btn sec" data-go="cal">📅 看日曆</button>
+      </div>
+    </div>
+    <div class="card">
+      <h2>📌 今日安排</h2>
+      <ul class="list" id="todayList"></ul>
+    </div>
+  </div>
+  <div class="grid g2">
+    <div class="card">
+      <h2>⏭ 接下來</h2>
+      <ul class="list" id="nextList"></ul>
+    </div>
+    <div class="card">
+      <h2>📚 各科溫習進度 <span class="small muted">（只記錄在這部裝置）</span></h2>
+      <div id="homeProgress"></div>
+      <div class="row" style="margin-top:10px"><button class="btn sec small" data-go="learn">查看各科</button></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= LEARN ================= -->
+<section class="view" id="v-learn">
+  <div class="card">
+    <h2>📚 學習 · 每日溫習（12月20日 – 12月31日）</h2>
+    <p class="muted" style="margin-top:0">每科每天溫習 1 小時。按科目卡進入溫習頁，再在溫習頁上方選擇科目。</p>
+    <div class="grid g3 subjects" id="subjectCards"></div>
+  </div>
+  <div class="card">
+    <h2>🗂 中期評估範圍（已知部分）</h2>
+    <ul class="list">
+      <li><span class="d">人文</span><span>4A 主題 1–4 及 8</span></li>
+      <li><span class="d">科學 Science</span><span>4A Unit 1–2（課本及作業）· 以英文作答</span></li>
+      <li><span class="d">數學</span><span>四上 A、B 兩冊佔 90%；已有知識佔 10%</span></li>
+      <li><span class="d">中文閱讀</span><span>課本單元一、三、五、八；閱讀及聆聽理解練習（四上）語文運用部分</span></li>
+      <li><span class="d">中文寫作</span><span>實用文（書信／便條）及短文（記敍文）</span></li>
+    </ul>
+    <p class="small muted">英文科範圍請參閱學校通告附件。</p>
+  </div>
+</section>
+
+<!-- ================= REVISE ================= -->
+<section class="view" id="v-revise">
+  <div class="card">
+    <h2>📝 溫習</h2>
+    <p style="margin-top:0">Jamie 每日溫習頁：12月20日至31日，五科（科學 Science、數學、英文 English、中文、人文），每科 1 小時。第一次答案會鎖定記錄；答錯時不會顯示正確答案。</p>
+    <div class="row">
+      <a class="btn" href="./">打開每日溫習頁</a>
+      <a class="btn sec" href="https://joekwong27.github.io/jamie-revision-p4/" target="_blank" rel="noopener">在新分頁打開</a>
+    </div>
+    <p class="small muted" style="margin-top:10px">溫習頁網址：https://joekwong27.github.io/jamie-revision-p4/</p>
+  </div>
+  <div class="card">
+    <h2>📈 溫習進度 <span class="small muted">（讀取這部裝置瀏覽器內的紀錄）</span></h2>
+    <div id="revProgress"></div>
+    <div style="overflow-x:auto;margin-top:10px"><table id="revTable"></table></div>
+  </div>
+  <div class="card">
+    <h2>🗓 溫習日程</h2>
+    <ul class="list">
+      <li><span class="d">12/20 – 12/22</span><span>上課日每日溫習</span></li>
+      <li><span class="d">12/23（三）</span><span>聖誕慶祝半日，照常溫習</span></li>
+      <li><span class="d">12/24 – 12/31</span><span>聖誕及元旦假期，每日溫習</span></li>
+      <li><span class="d">1/1（五）</span><span>假期</span></li>
+      <li><span class="d">1/6 – 1/12</span><span>四年級中期評估</span></li>
+    </ul>
+  </div>
+</section>
+
+<!-- ================= EXAMS ================= -->
+<section class="view" id="v-exams">
+  <div class="card">
+    <h2>🧾 四年級中期評估 · 2027年1月6日至12日</h2>
+    <div style="overflow-x:auto">
+    <table class="exams" id="examTable">
+      <thead><tr><th>日期</th><th>時間</th><th>科目</th><th>卷長／備註</th><th>倒數</th></tr></thead>
+      <tbody></tbody>
+    </table>
+    </div>
+  </div>
+  <div class="card">
+    <h2>📋 評估期間安排（學校通告）</h2>
+    <ul>
+      <li>四年級不設補考。</li>
+      <li>評估期間回校時間如常，放學提早至上午 11:20，校車 11:35 離校；校車服務如常。</li>
+      <li>1月7日（四）08:30–09:45 為自修。</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ================= ECA ================= -->
+<section class="view" id="v-eca">
+  <div class="card">
+    <h2>🎨 課外活動</h2>
+    <p class="small muted" style="margin-top:0">資料來源：Jamie 月曆（2026年10月至2027年1月）。</p>
+    <div class="grid g3" id="ecaCards"></div>
+    <div class="note" style="margin-top:12px">Debate L1D 及 Level 2B：12月5日後暫停至1月。</div>
+  </div>
+  <div class="card">
+    <h2>📆 12月20日至1月31日活動日程</h2>
+    <ul class="list" id="ecaSchedule"></ul>
+  </div>
+  <div class="card">
+    <h2>➕ 家長新增的活動</h2>
+    <ul class="list" id="ecaParent"></ul>
+    <div class="row"><button class="btn sec small" data-go="parent">到「家長」頁新增活動</button></div>
+  </div>
+</section>
+
+<!-- ================= CALENDAR ================= -->
+<section class="view" id="v-cal">
+  <div class="card">
+    <div class="calhead">
+      <h2 id="calTitle">日曆</h2>
+      <button class="btn sec small" id="calPrev">‹ 上個月</button>
+      <button class="btn sec small" id="calNext">下個月 ›</button>
+    </div>
+    <div class="cal" id="calGrid"></div>
+    <div class="legend">
+      <span><i style="background:var(--c-rev)"></i>每日溫習</span>
+      <span><i style="background:var(--c-half)"></i>半日</span>
+      <span><i style="background:var(--c-hol)"></i>假期</span>
+      <span><i style="background:var(--c-exam)"></i>考試／評估</span>
+      <span><i style="background:var(--c-eca)"></i>課外活動</span>
+      <span><i style="background:var(--c-sch)"></i>學校事項</span>
+      <span><i style="background:var(--c-par)"></i>家長新增</span>
+    </div>
+  </div>
+  <div class="card">
+    <h2 id="dayTitle">當日詳情</h2>
+    <ul class="list" id="dayDetail"></ul>
+  </div>
+</section>
+
+<!-- ================= PARENT ================= -->
+<section class="view" id="v-parent">
+  <div class="card" id="parentLock">
+    <div class="locked">
+      <h2>👪 家長專區</h2>
+      <p class="muted">請輸入家長密碼（與溫習頁相同）。</p>
+      <form id="pinForm" class="row" style="justify-content:center" autocomplete="off">
+        <input id="pinInput" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" placeholder="密碼" style="max-width:160px;text-align:center" aria-label="家長密碼">
+        <button class="btn" type="submit">進入</button>
+      </form>
+      <p id="pinMsg" class="small" style="color:var(--bad)"></p>
+    </div>
+  </div>
+  <div id="parentArea" style="display:none">
+    <div class="card">
+      <div class="row"><h2 style="margin:0;flex:1">👪 家長專區</h2><button class="btn sec small" id="parentLockBtn">🔒 鎖上家長模式</button></div>
+      <p class="small muted">在這裏新增的活動和筆記只儲存在這部裝置的瀏覽器內，不會同步到其他電腦、iPad 或手機。</p>
+    </div>
+    <div class="grid g2">
+      <div class="card">
+        <h2>➕ 新增活動／日程</h2>
+        <form class="f" id="actForm">
+          <div class="fr">
+            <label class="l">日期<input type="date" id="actDate" required min="2026-10-01" max="2027-12-31"></label>
+            <label class="l">時間（可留空）<input type="text" id="actTime" placeholder="例如 16:00–17:00"></label>
+          </div>
+          <label class="l">名稱<input type="text" id="actName" required maxlength="60" placeholder="例如 活動名稱"></label>
+          <label class="l">備註（可留空）<input type="text" id="actNote" maxlength="120"></label>
+          <div class="row"><button class="btn" type="submit">儲存活動</button><span id="actMsg" class="small"></span></div>
+        </form>
+      </div>
+      <div class="card">
+        <h2>📝 新增筆記</h2>
+        <form class="f" id="noteForm">
+          <div class="fr">
+            <label class="l">日期（可留空）<input type="date" id="noteDate" min="2026-10-01" max="2027-12-31"></label>
+            <label class="l">科目<select id="noteSubj"><option value="">一般</option><option>科學 Science</option><option>數學</option><option>英文 English</option><option>中文</option><option>人文</option><option>課外活動</option></select></label>
+          </div>
+          <label class="l">內容<textarea id="noteText" required maxlength="500" placeholder="例如：溫習提醒、老師要求"></textarea></label>
+          <div class="row"><button class="btn" type="submit">儲存筆記</button><span id="noteMsg" class="small"></span></div>
+        </form>
+      </div>
+    </div>
+    <div class="card">
+      <h2>📋 家長新增的活動</h2>
+      <ul class="list" id="parentActs"></ul>
+    </div>
+    <div class="card">
+      <h2>📒 家長筆記</h2>
+      <ul class="list" id="parentNotes"></ul>
+    </div>
+    <div class="card">
+      <h2>📈 本機溫習進度</h2>
+      <div id="parentProgress"></div>
+      <h3>第一次答案紀錄</h3>
+      <p class="small muted">各科第一次答案及對錯紀錄，請在溫習頁按「家長 Parent」查看。</p>
+      <div class="row"><a class="btn sec small" href="./">打開溫習頁</a></div>
+    </div>
+    <div class="card">
+      <h2>💾 備份</h2>
+      <p class="small muted" style="margin-top:0">可把這部裝置上的家長活動和筆記匯出成文字備份，或在另一部裝置匯入。</p>
+      <div class="row">
+        <button class="btn sec small" id="expBtn">匯出備份</button>
+        <button class="btn sec small" id="impBtn">匯入備份</button>
+        <input type="file" id="impFile" accept="application/json,.json" style="display:none">
+      </div>
+      <textarea id="expOut" style="display:none;margin-top:8px" readonly></textarea>
+      <p id="bkMsg" class="small"></p>
+    </div>
+  </div>
+</section>
+</main>
+<footer>Jamie 工作台 · 所有進度、活動和筆記只儲存在目前使用的瀏覽器，不會在不同裝置之間同步。</footer>
+
+<script>
+(function(){
+"use strict";
+const REV_URL = "./";
+const PIN = "2468";
+const STORE = "jamieWorkbench2026";
+const DAYS = ["2026-12-20","2026-12-21","2026-12-22","2026-12-23","2026-12-24","2026-12-25","2026-12-26","2026-12-27","2026-12-28","2026-12-29","2026-12-30","2026-12-31"];
+const WD = ["日","一","二","三","四","五","六"];
+const LUNAR = {"2026-10-01": "廿一", "2026-10-02": "廿二", "2026-10-03": "廿三", "2026-10-04": "廿四", "2026-10-05": "廿五", "2026-10-06": "廿六", "2026-10-07": "廿七", "2026-10-08": "廿八", "2026-10-09": "廿九", "2026-10-10": "九月", "2026-10-11": "初二", "2026-10-12": "初三", "2026-10-13": "初四", "2026-10-14": "初五", "2026-10-15": "初六", "2026-10-16": "初七", "2026-10-17": "初八", "2026-10-18": "初九", "2026-10-19": "初十", "2026-10-20": "十一", "2026-10-21": "十二", "2026-10-22": "十三", "2026-10-23": "十四", "2026-10-24": "十五", "2026-10-25": "十六", "2026-10-26": "十七", "2026-10-27": "十八", "2026-10-28": "十九", "2026-10-29": "二十", "2026-10-30": "廿一", "2026-10-31": "廿二", "2026-11-01": "廿三", "2026-11-02": "廿四", "2026-11-03": "廿五", "2026-11-04": "廿六", "2026-11-05": "廿七", "2026-11-06": "廿八", "2026-11-07": "廿九", "2026-11-08": "三十", "2026-11-09": "十月", "2026-11-10": "初二", "2026-11-11": "初三", "2026-11-12": "初四", "2026-11-13": "初五", "2026-11-14": "初六", "2026-11-15": "初七", "2026-11-16": "初八", "2026-11-17": "初九", "2026-11-18": "初十", "2026-11-19": "十一", "2026-11-20": "十二", "2026-11-21": "十三", "2026-11-22": "十四", "2026-11-23": "十五", "2026-11-24": "十六", "2026-11-25": "十七", "2026-11-26": "十八", "2026-11-27": "十九", "2026-11-28": "二十", "2026-11-29": "廿一", "2026-11-30": "廿二", "2026-12-01": "廿三", "2026-12-02": "廿四", "2026-12-03": "廿五", "2026-12-04": "廿六", "2026-12-05": "廿七", "2026-12-06": "廿八", "2026-12-07": "廿九", "2026-12-08": "三十", "2026-12-09": "冬月", "2026-12-10": "初二", "2026-12-11": "初三", "2026-12-12": "初四", "2026-12-13": "初五", "2026-12-14": "初六", "2026-12-15": "初七", "2026-12-16": "初八", "2026-12-17": "初九", "2026-12-18": "初十", "2026-12-19": "十一", "2026-12-20": "十二", "2026-12-21": "十三", "2026-12-22": "十四", "2026-12-23": "十五", "2026-12-24": "十六", "2026-12-25": "十七", "2026-12-26": "十八", "2026-12-27": "十九", "2026-12-28": "二十", "2026-12-29": "廿一", "2026-12-30": "廿二", "2026-12-31": "廿三", "2027-01-01": "廿四", "2027-01-02": "廿五", "2027-01-03": "廿六", "2027-01-04": "廿七", "2027-01-05": "廿八", "2027-01-06": "廿九", "2027-01-07": "三十", "2027-01-08": "腊月", "2027-01-09": "初二", "2027-01-10": "初三", "2027-01-11": "初四", "2027-01-12": "初五", "2027-01-13": "初六", "2027-01-14": "初七", "2027-01-15": "初八", "2027-01-16": "初九", "2027-01-17": "初十", "2027-01-18": "十一", "2027-01-19": "十二", "2027-01-20": "十三", "2027-01-21": "十四", "2027-01-22": "十五", "2027-01-23": "十六", "2027-01-24": "十七", "2027-01-25": "十八", "2027-01-26": "十九", "2027-01-27": "二十", "2027-01-28": "廿一", "2027-01-29": "廿二", "2027-01-30": "廿三", "2027-01-31": "廿四"};
+
+const EXAMS = [
+ {d:"2027-01-06", wd:"三", t:"08:30–09:45", s:"人文", n:"30 分鐘 · 範圍：4A 主題 1–4 及 8"},
+ {d:"2027-01-06", wd:"三", t:"10:05–11:20", s:"中文（聆聽）", n:""},
+ {d:"2027-01-07", wd:"四", t:"10:05–11:20", s:"中文（閱讀）", n:""},
+ {d:"2027-01-08", wd:"五", t:"08:30–09:45", s:"中文（寫作）", n:""},
+ {d:"2027-01-08", wd:"五", t:"10:05–11:20", s:"科學 Science", n:"30 分鐘 · 英文作答 · 4A Unit 1–2"},
+ {d:"2027-01-11", wd:"一", t:"08:30–09:45", s:"英文 English（閱讀）", n:""},
+ {d:"2027-01-11", wd:"一", t:"10:05–11:20", s:"英文 English（寫作）", n:""},
+ {d:"2027-01-12", wd:"二", t:"08:30–09:45", s:"數學", n:"50 分鐘"},
+ {d:"2027-01-12", wd:"二", t:"10:05–11:20", s:"英文 English（聆聽＋默寫）", n:""}
+];
+
+// 課外活動：來自 Jamie 月曆（/workspace/jamie-calendars 月曆資料）
+const ECA_TYPES = [
+ {k:"music", name:"揚琴", when:"逢星期四", time:"16:30–17:30"},
+ {k:"online", name:"Unlock 線上", when:"逢星期四", time:"19:00–20:00"},
+ {k:"sport", name:"跆拳道 / TKD", when:"星期五", time:"15:45–17:15"},
+ {k:"online", name:"Level 2B", when:"星期五", time:"18:00–19:30"},
+ {k:"arch", name:"兒童建築 / Architecture", when:"星期六", time:"09:00–10:30"},
+ {k:"online", name:"Debate L1D", when:"星期六", time:"18:00–19:30"}
+];
+const ECA = [
+ ["2026-12-03","揚琴","16:30–17:30","music"],["2026-12-03","Unlock 線上","19:00–20:00","online"],
+ ["2026-12-04","跆拳道 / TKD","15:45–17:15","sport"],["2026-12-04","Level 2B","18:00–19:30","online"],
+ ["2026-12-05","兒童建築 / Architecture","09:00–10:30","arch"],["2026-12-05","Debate L1D","18:00–19:30","online"],
+ ["2026-12-10","揚琴","16:30–17:30","music"],["2026-12-10","Unlock 線上","19:00–20:00","online"],
+ ["2026-12-17","揚琴","16:30–17:30","music"],["2026-12-17","Unlock 線上","19:00–20:00","online"],
+ ["2026-12-18","跆拳道 / TKD","15:45–17:15","sport"],
+ ["2026-12-19","兒童建築 / Architecture","09:00–10:30","arch"],
+ ["2027-01-07","揚琴","16:30–17:30","music"],["2027-01-07","Unlock 線上","19:00–20:00","online"],
+ ["2027-01-08","Level 2B","18:00–19:30","online"],
+ ["2027-01-09","Debate L1D","18:00–19:30","online"],
+ ["2027-01-14","揚琴","16:30–17:30","music"],["2027-01-14","Unlock 線上","19:00–20:00","online"],
+ ["2027-01-15","跆拳道 / TKD","15:45–17:15","sport"],["2027-01-15","Level 2B","18:00–19:30","online"],
+ ["2027-01-16","兒童建築 / Architecture","09:00–10:30","arch"],["2027-01-16","Debate L1D","18:00–19:30","online"],
+ ["2027-01-21","揚琴","16:30–17:30","music"],["2027-01-21","Unlock 線上","19:00–20:00","online"],
+ ["2027-01-22","跆拳道 / TKD","15:45–17:15","sport"],
+ ["2027-01-23","兒童建築 / Architecture","09:00–10:30","arch"],["2027-01-23","Debate L1D","18:00–19:30","online"],
+ ["2027-01-28","揚琴","16:30–17:30","music"],["2027-01-28","Unlock 線上","19:00–20:00","online"],
+ ["2027-01-29","Level 2B","18:00–19:30","online"],
+ ["2027-01-30","Debate L1D","18:00–19:30","online"]
+].map(a=>({d:a[0],name:a[1],time:a[2],k:a[3]}));
+
+const SCHOOL = [
+ {d:"2026-12-11", name:"小學月會"},
+ {d:"2027-01-02", name:"華夏盃初賽"},
+ {d:"2027-01-03", name:"華夏盃初賽"},
+ {d:"2027-01-19", name:"小學月會"},
+ {d:"2027-01-27", name:"下學期開始"}
+];
+
+const SUBJECTS = [
+ {id:"sci", ico:"🔬", name:"科學 Science", exam:"1月8日 10:05 · 30 分鐘"},
+ {id:"math", ico:"➗", name:"數學", exam:"1月12日 08:30 · 50 分鐘"},
+ {id:"eng", ico:"🔤", name:"英文 English", exam:"1月11日 閱讀、寫作 · 1月12日 聆聽＋默寫"},
+ {id:"chi", ico:"🀄", name:"中文", exam:"1月6日 聆聽 · 1月7日 閱讀 · 1月8日 寫作"},
+ {id:"hum", ico:"🌏", name:"人文", exam:"1月6日 08:30 · 30 分鐘"}
+];
+
+// ---------- helpers ----------
+const $ = s => document.querySelector(s);
+const esc = s => String(s==null?"":s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function hkToday(){
+  try{ const p = new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Hong_Kong",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date()); if(/^\d{4}-\d\d-\d\d$/.test(p)) return p; }catch(e){}
+  const d=new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+}
+function dt(s){ const [y,m,d]=s.split("-").map(Number); return new Date(Date.UTC(y,m-1,d)); }
+function iso(d){ return d.toISOString().slice(0,10); }
+function addDays(s,n){ const d=dt(s); d.setUTCDate(d.getUTCDate()+n); return iso(d); }
+function diffDays(a,b){ return Math.round((dt(b)-dt(a))/86400000); }
+function wdOf(s){ return WD[dt(s).getUTCDay()]; }
+function fmt(s){ const [y,m,d]=s.split("-").map(Number); return m+"月"+d+"日（"+wdOf(s)+"）"; }
+function fmtShort(s){ const [,m,d]=s.split("-").map(Number); return m+"/"+d+"（"+wdOf(s)+"）"; }
+const TODAY = hkToday();
+
+// ---------- store ----------
+function loadStore(){ try{ const v=JSON.parse(localStorage.getItem(STORE)||"{}"); return {acts:Array.isArray(v.acts)?v.acts:[], notes:Array.isArray(v.notes)?v.notes:[]}; }catch(e){ return {acts:[],notes:[]}; } }
+function saveStore(v){ try{ localStorage.setItem(STORE, JSON.stringify(v)); return true; }catch(e){ return false; } }
+let data = loadStore();
+const uid = () => Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+
+// ---------- events ----------
+function isHoliday(s){ return s>="2026-12-24" && s<="2027-01-01"; }
+function eventsOn(s){
+  const ev=[];
+  if(isHoliday(s)) ev.push({k:"hol", t:"聖誕及元旦假期", short:"假期"});
+  if(s==="2026-12-23") ev.push({k:"half", t:"聖誕慶祝（半日）"});
+  if(DAYS.includes(s)) ev.push({k:"rev", t:"每日溫習（每科 1 小時）", short:"每日溫習"});
+  SCHOOL.filter(x=>x.d===s).forEach(x=>ev.push({k:"school", t:x.name}));
+  if(EXAMS.some(x=>x.d===s)) ev.push({k:"exam", t:"中期評估日 · 11:20 放學"});
+  EXAMS.filter(x=>x.d===s).forEach(x=>ev.push({k:"exam", t:x.t+" "+x.s+(x.n?" · "+x.n:""), short:x.t.slice(0,5)+" "+x.s.replace(" English",""), time:x.t}));
+  if(s==="2027-01-07") ev.push({k:"school", t:"08:30–09:45 自修"});
+  ECA.filter(x=>x.d===s).forEach(x=>ev.push({k:x.k, t:x.time+" "+x.name, time:x.time}));
+  data.acts.filter(x=>x.date===s).forEach(x=>ev.push({k:"parent", t:(x.time?x.time+" ":"")+x.name+(x.note?" · "+x.note:""), time:x.time}));
+  data.notes.filter(x=>x.date===s).forEach(x=>ev.push({k:"parent", t:"📝 "+(x.subj?x.subj+"：":"")+x.text}));
+  return ev;
+}
+const pillCls = k => ({rev:"p-rev",half:"p-half",hol:"p-hol",exam:"p-exam",school:"p-sch",parent:"p-par"}[k]||"p-eca");
+
+// ---------- progress (read-only from revision page storage) ----------
+function jget(k, def){ try{ const v=localStorage.getItem(k); return v?JSON.parse(v):def; }catch(e){ return def; } }
+function countTrue(o, keys){ if(!o||typeof o!=="object") return 0; return keys.filter(k=>!!o[k]).length; }
+function progressBySubject(){
+  const sciP = jget("jamieSci2026_progress", {});
+  const mathP = jget("jamieMath2026_progress", {});
+  const res = {};
+  res.sci = DAYS.map((d,i)=>Math.round(countTrue(sciP[i], ["video","review","quiz","exp","words","sent","mist"])/7*100));
+  res.math = DAYS.map(d=>Math.round(countTrue(mathP[d], ["review","practice","activity","terms","mistakes"])/5*100));
+  [["eng","jamieEng2026_"],["chi","jamieChi2026_"],["hum","jamieHum2026_"]].forEach(([id,pfx])=>{
+    res[id] = DAYS.map(d=>Math.round(countTrue(jget(pfx+"done_"+d, {}), ["review","practice","words","sents","mist"])/5*100));
+  });
+  return res;
+}
+function progressHTML(){
+  const p = progressBySubject();
+  return SUBJECTS.map(s=>{
+    const arr=p[s.id]; const avg=Math.round(arr.reduce((a,b)=>a+b,0)/arr.length);
+    const full=arr.filter(x=>x>=100).length;
+    return '<div style="margin:8px 0"><div class="row" style="justify-content:space-between"><b>'+s.ico+' '+esc(s.name)+'</b><span class="small muted">'+avg+'% · 完成 '+full+'/12 日</span></div><div class="bar"><i style="width:'+avg+'%"></i></div></div>';
+  }).join("");
+}
+function progressTable(){
+  const p = progressBySubject();
+  let h='<thead><tr><th>日期</th>'+SUBJECTS.map(s=>'<th>'+esc(s.name)+'</th>').join("")+'</tr></thead><tbody>';
+  DAYS.forEach((d,i)=>{ h+='<tr><td>'+fmtShort(d)+(d===TODAY?' <span class="pill p-rev">今日</span>':'')+'</td>'+SUBJECTS.map(s=>{const v=p[s.id][i];return '<td>'+(v>=100?'✅ ':v>0?'':'')+v+'%</td>';}).join("")+'</tr>'; });
+  return h+'</tbody>';
+}
+
+// ---------- navigation ----------
+const VIEWS = ["home","learn","revise","exams","eca","cal","parent"];
+function show(v, push){
+  if(!VIEWS.includes(v)) v="home";
+  VIEWS.forEach(x=>{ $("#v-"+x).classList.toggle("on", x===v); });
+  document.querySelectorAll("#tabs button").forEach(b=>b.classList.toggle("on", b.dataset.v===v));
+  if(push && location.hash !== "#"+v) history.replaceState(null,"","#"+v);
+  if(v==="parent") renderParent();
+  if(v==="home") renderHome();
+  if(v==="revise"||v==="learn") renderProgress();
+  window.scrollTo(0,0);
+}
+document.querySelectorAll("#tabs button").forEach(b=>b.onclick=()=>show(b.dataset.v,true));
+document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>show(b.dataset.go,true));
+window.addEventListener("hashchange",()=>show(location.hash.slice(1),false));
+
+// ---------- HOME ----------
+function renderHome(){
+  $("#todayWho").textContent = "今天 "+fmt(TODAY);
+  $("#todayLine").textContent = "今天是 "+fmt(TODAY)+(LUNAR[TODAY]?" · 農曆"+LUNAR[TODAY]:"");
+  const cd = diffDays(TODAY,"2027-01-06");
+  $("#cdExam").textContent = cd>0 ? cd+" 日" : (cd>=-6 ? "評估期間" : "已結束");
+  const di = DAYS.indexOf(TODAY);
+  $("#todayRev").textContent = di>=0 ? "第 "+(di+1)+" 日" : (TODAY<"2026-12-20" ? "12/20 開始" : "已完成日程");
+  const p = progressBySubject(); let sum=0; SUBJECTS.forEach(s=>p[s.id].forEach(x=>sum+=x));
+  $("#allPct").textContent = Math.round(sum/(SUBJECTS.length*DAYS.length))+"%";
+  const tl = $("#todayList"); const ev = eventsOn(TODAY);
+  tl.innerHTML = ev.length ? ev.map(e=>'<li><span class="pill '+pillCls(e.k)+'">'+esc(e.t)+'</span></li>').join("") : '<li class="muted">今天沒有已記錄的安排。</li>';
+  // next items: next 7 days with exams / eca / school, plus upcoming exams
+  const nx=[];
+  for(let i=1;i<=21 && nx.length<8;i++){
+    const d=addDays(TODAY,i);
+    eventsOn(d).filter(e=>["exam","eca","sport","arch","music","online","school","parent","half"].includes(e.k) && !/中期評估日/.test(e.t)).forEach(e=>{ if(nx.length<8) nx.push({d, e}); });
+  }
+  $("#nextList").innerHTML = nx.length ? nx.map(x=>'<li><span class="d">'+fmtShort(x.d)+'</span><span class="pill '+pillCls(x.e.k)+'">'+esc(x.e.t)+'</span></li>').join("") : '<li class="muted">未來三星期沒有已記錄的安排。</li>';
+  $("#homeProgress").innerHTML = progressHTML();
+}
+function renderProgress(){
+  $("#subjectCards").innerHTML = SUBJECTS.map(s=>{
+    return '<a class="subj" href="'+REV_URL+'"><span class="ico">'+s.ico+'</span><span class="nm">'+esc(s.name)+'</span><span class="meta">中期評估：'+esc(s.exam)+'</span><span class="prog" data-s="'+s.id+'"></span><span class="go">進入溫習 →</span></a>';
+  }).join("");
+  const p = progressBySubject();
+  document.querySelectorAll("#subjectCards .prog").forEach(el=>{
+    const arr=p[el.dataset.s]; const avg=Math.round(arr.reduce((a,b)=>a+b,0)/arr.length);
+    el.innerHTML='<span class="meta">本機進度 '+avg+'%</span><div class="bar"><i style="width:'+avg+'%"></i></div>';
+  });
+  $("#revProgress").innerHTML = progressHTML();
+  $("#revTable").innerHTML = progressTable();
+}
+
+// ---------- EXAMS ----------
+function renderExams(){
+  $("#examTable tbody").innerHTML = EXAMS.map(x=>{
+    const cd = diffDays(TODAY,x.d);
+    const cdT = cd>0 ? cd+" 日後" : cd===0 ? "今日" : "已過";
+    return '<tr class="'+(cd<0?'past':'')+'"><td data-l="日期">'+fmt(x.d)+'</td><td data-l="時間">'+esc(x.t)+'</td><td data-l="科目"><b>'+esc(x.s)+'</b></td><td data-l="備註">'+esc(x.n||"—")+'</td><td data-l="倒數">'+cdT+'</td></tr>';
+  }).join("");
+}
+
+// ---------- ECA ----------
+function renderEca(){
+  $("#ecaCards").innerHTML = ECA_TYPES.map(t=>{
+    const ds = ECA.filter(x=>x.name===t.name && x.d>="2026-12-20").map(x=>fmtShort(x.d));
+    return '<div class="subj" style="min-height:0"><span class="nm" style="font-size:18px">'+esc(t.name)+'</span><span class="meta">'+esc(t.when)+' · '+esc(t.time)+'</span><span class="small">'+(ds.length?'接下來：'+ds.map(esc).join("、"):'<span class="muted">12/20 後沒有已記錄日期</span>')+'</span></div>';
+  }).join("");
+  const up = ECA.filter(x=>x.d>="2026-12-01");
+  $("#ecaSchedule").innerHTML = up.map(x=>'<li class="'+(x.d<TODAY?'muted':'')+'"><span class="d">'+fmtShort(x.d)+'</span><span>'+esc(x.time)+'</span><span class="pill p-eca">'+esc(x.name)+'</span></li>').join("");
+  const pa = data.acts.slice().sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
+  $("#ecaParent").innerHTML = pa.length ? pa.map(x=>'<li><span class="d">'+(x.date?fmtShort(x.date):"—")+'</span><span>'+esc(x.time||"")+'</span><span class="pill p-par">'+esc(x.name)+'</span>'+(x.note?'<span class="small muted">'+esc(x.note)+'</span>':'')+'</li>').join("") : '<li class="muted">家長尚未新增活動。</li>';
+}
+
+// ---------- CALENDAR ----------
+const MONTHS = [{y:2026,m:12},{y:2027,m:1}];
+let calIdx = (TODAY>="2027-01-01") ? 1 : 0;
+let selDay = (TODAY>="2026-12-01" && TODAY<="2027-01-31") ? TODAY : "2026-12-20";
+function renderCal(){
+  const {y,m} = MONTHS[calIdx];
+  $("#calTitle").textContent = "📅 "+y+"年 "+m+"月";
+  $("#calPrev").disabled = calIdx===0; $("#calNext").disabled = calIdx===MONTHS.length-1;
+  const first = new Date(Date.UTC(y,m-1,1)); const start = first.getUTCDay();
+  const nd = new Date(Date.UTC(y,m,0)).getUTCDate();
+  let h = WD.map((w,i)=>'<div class="wd'+(i===0||i===6?' we':'')+'">'+w+'</div>').join("");
+  for(let i=0;i<start;i++) h+='<div class="day out"></div>';
+  for(let d=1;d<=nd;d++){
+    const s = y+"-"+String(m).padStart(2,"0")+"-"+String(d).padStart(2,"0");
+    const ev = eventsOn(s);
+    h += '<button type="button" class="day'+(s===TODAY?' today':'')+(s===selDay?' sel':'')+'" data-d="'+s+'" aria-label="'+fmt(s)+'">'+
+      '<span class="n"><span>'+d+'</span><small>'+esc(LUNAR[s]||"")+'</small></span>'+
+      ev.map(e=>'<span class="ev '+e.k+'">'+esc(e.short||e.t)+'</span>').join("")+
+      '<span class="dots">'+ev.slice(0,6).map(e=>'<i class="dot '+e.k+'"></i>').join("")+'</span></button>';
+  }
+  const tail = (start+nd)%7; if(tail) for(let i=tail;i<7;i++) h+='<div class="day out"></div>';
+  $("#calGrid").innerHTML = h;
+  $("#calGrid").querySelectorAll(".day[data-d]").forEach(b=>b.onclick=()=>{ selDay=b.dataset.d; renderCal(); });
+  renderDayDetail();
+}
+function renderDayDetail(){
+  $("#dayTitle").textContent = "📌 "+fmt(selDay)+(LUNAR[selDay]?" · 農曆"+LUNAR[selDay]:"")+(selDay===TODAY?" · 今日":"");
+  const ev = eventsOn(selDay);
+  let h = ev.length ? ev.map(e=>'<li><span class="pill '+pillCls(e.k)+'">'+esc(e.t)+'</span></li>').join("") : '<li class="muted">這天沒有已記錄的安排。</li>';
+  if(DAYS.includes(selDay)) h += '<li><a class="btn small" href="'+REV_URL+'">▶ 打開這天的溫習</a></li>';
+  $("#dayDetail").innerHTML = h;
+}
+$("#calPrev").onclick=()=>{ if(calIdx>0){calIdx--; renderCal();} };
+$("#calNext").onclick=()=>{ if(calIdx<MONTHS.length-1){calIdx++; renderCal();} };
+
+// ---------- PARENT ----------
+function parentUnlocked(){ try{ return sessionStorage.getItem("jamieWorkbenchParent")==="1"; }catch(e){ return false; } }
+function setParent(v){ try{ v?sessionStorage.setItem("jamieWorkbenchParent","1"):sessionStorage.removeItem("jamieWorkbenchParent"); }catch(e){} }
+function renderParent(){
+  const un = parentUnlocked();
+  $("#parentLock").style.display = un ? "none" : "";
+  $("#parentArea").style.display = un ? "" : "none";
+  if(!un) return;
+  const acts = data.acts.slice().sort((a,b)=>(a.date+(a.time||"")).localeCompare(b.date+(b.time||"")));
+  $("#parentActs").innerHTML = acts.length ? acts.map(x=>'<li><span class="d">'+(x.date?fmtShort(x.date):"—")+'</span><span>'+esc(x.time||"")+' <b>'+esc(x.name)+'</b>'+(x.note?'<br><span class="small muted">'+esc(x.note)+'</span>':'')+'</span><span class="item-actions"><button class="btn danger small" data-delact="'+esc(x.id)+'">刪除</button></span></li>').join("") : '<li class="muted">尚未新增活動。</li>';
+  const notes = data.notes.slice().sort((a,b)=>(b.created||"").localeCompare(a.created||""));
+  $("#parentNotes").innerHTML = notes.length ? notes.map(x=>'<li><span class="d">'+(x.date?fmtShort(x.date):"")+'</span><span>'+(x.subj?'<span class="pill p-par">'+esc(x.subj)+'</span> ':'')+esc(x.text).replace(/\n/g,"<br>")+'</span><span class="item-actions"><button class="btn danger small" data-delnote="'+esc(x.id)+'">刪除</button></span></li>').join("") : '<li class="muted">尚未新增筆記。</li>';
+  $("#parentProgress").innerHTML = progressHTML();
+  document.querySelectorAll("[data-delact]").forEach(b=>b.onclick=()=>{ data.acts=data.acts.filter(x=>x.id!==b.dataset.delact); saveStore(data); renderAll(); });
+  document.querySelectorAll("[data-delnote]").forEach(b=>b.onclick=()=>{ data.notes=data.notes.filter(x=>x.id!==b.dataset.delnote); saveStore(data); renderAll(); });
+}
+$("#pinForm").onsubmit = e => {
+  e.preventDefault();
+  if($("#pinInput").value.trim()===PIN){ setParent(true); $("#pinMsg").textContent=""; $("#pinInput").value=""; renderParent(); }
+  else { $("#pinMsg").textContent="密碼不正確。"; }
+};
+$("#parentLockBtn").onclick=()=>{ setParent(false); renderParent(); };
+$("#actForm").onsubmit = e => {
+  e.preventDefault();
+  const date=$("#actDate").value, name=$("#actName").value.trim();
+  if(!date||!name){ $("#actMsg").textContent="請填寫日期和名稱。"; return; }
+  data.acts.push({id:uid(), date, time:$("#actTime").value.trim(), name, note:$("#actNote").value.trim(), created:new Date().toISOString()});
+  const ok=saveStore(data); $("#actMsg").textContent = ok?"已儲存在這部裝置。":"儲存失敗（瀏覽器不允許儲存）。";
+  $("#actForm").reset(); renderAll();
+};
+$("#noteForm").onsubmit = e => {
+  e.preventDefault();
+  const text=$("#noteText").value.trim();
+  if(!text){ $("#noteMsg").textContent="請填寫內容。"; return; }
+  data.notes.push({id:uid(), date:$("#noteDate").value, subj:$("#noteSubj").value, text, created:new Date().toISOString()});
+  const ok=saveStore(data); $("#noteMsg").textContent = ok?"已儲存在這部裝置。":"儲存失敗（瀏覽器不允許儲存）。";
+  $("#noteForm").reset(); renderAll();
+};
+$("#expBtn").onclick=()=>{ const t=$("#expOut"); t.style.display=""; t.value=JSON.stringify({app:"jamieWorkbench", version:1, acts:data.acts, notes:data.notes},null,1); t.select(); $("#bkMsg").textContent="已產生備份文字，可複製保存。"; };
+$("#impBtn").onclick=()=>$("#impFile").click();
+$("#impFile").onchange = e => {
+  const f=e.target.files[0]; if(!f) return;
+  const r=new FileReader();
+  r.onload=()=>{ try{ const v=JSON.parse(r.result); if(!v||v.app!=="jamieWorkbench") throw 0;
+      const ids=new Set(data.acts.map(x=>x.id)); (v.acts||[]).forEach(x=>{ if(x&&x.id&&!ids.has(x.id)) data.acts.push(x); });
+      const nids=new Set(data.notes.map(x=>x.id)); (v.notes||[]).forEach(x=>{ if(x&&x.id&&!nids.has(x.id)) data.notes.push(x); });
+      saveStore(data); renderAll(); $("#bkMsg").textContent="已匯入備份。"; }catch(err){ $("#bkMsg").textContent="備份格式不正確。"; } };
+  r.readAsText(f); e.target.value="";
+};
+
+function renderAll(){ renderHome(); renderProgress(); renderExams(); renderEca(); renderCal(); renderParent(); }
+renderAll();
+show(location.hash.slice(1)||"home", false);
+})();
+</script>
+</body>
+</html>
