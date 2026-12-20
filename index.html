@@ -929,7 +929,8 @@ function sciFirstFB(rec){
   const c = esc(parentMode ? rec.correctText : optEn(rec.correctText));
   const lock = ' <span class="locktag">' + (parentMode ? "🔒 第一次答案已鎖定" : "🔒 First answer locked") + '</span>';
   if (rec.ok) return { cls: "fb good", html: (parentMode ? "✅ 正確！Correct! " : "✅ Correct! ") + (parentMode ? "第一次答案 First answer: " : "First answer: ") + "<span class='en'>" + g + "</span> <span class='expl'>" + esc(rec.ex || "") + "</span>" + lock };
-  return { cls: "fb no", html: (parentMode ? "❌ 第一次答錯。第一次答案 First answer: " : "❌ First attempt wrong. First answer: ") + "<span class='en'>" + g + "</span><br>" + (parentMode ? "正確答案 Answer: " : "Answer: ") + "<span class='en'>" + c + "</span> <span class='expl'>" + esc(rec.ex || "") + "</span><br><span class='expl'>" + (parentMode ? "已加入錯題簿 📕 Added to mistake book" : "📕 Added to mistake book") + "</span>" + lock };
+  if (!parentMode) return { cls: "fb no", html: "❌ First attempt wrong. First answer: <span class='en'>" + g + "</span><br><span class='expl'>📕 Recorded in the mistake book. The correct answer is only shown in parent mode.</span>" + lock };
+  return { cls: "fb no", html: "❌ 第一次答錯。第一次答案 First answer: <span class='en'>" + g + "</span><br>正確答案 Answer: <span class='en'>" + c + "</span> <span class='expl'>" + esc(rec.ex || "") + "</span><br><span class='expl'>已加入錯題簿 📕 Added to mistake book</span>" + lock };
 }
 function sciApplyLock(rec, qid, mcOpts){
   const box = document.getElementById(qid); if (!box) return;
@@ -941,7 +942,7 @@ function sciApplyLock(rec, qid, mcOpts){
   const fbEl = document.getElementById(qid + "_fb");
   if (isDict) {
     if (rec.ok) { fbEl.className = "fb good"; fbEl.textContent = (parentMode ? "✅ 正確！第一次答案 First answer: " : "✅ Correct! First answer: ") + rec.given; }
-    else { fbEl.className = "fb no"; fbEl.innerHTML = parentMode ? '❌ 第一次答錯。第一次答案 First answer: <span class="en">' + esc(rec.given) + '</span> · 正確寫法：<span class="en">' + esc(rec.correctText) + '</span> 📕 已加入錯題簿' : '❌ First attempt wrong. First answer: <span class="en">' + esc(rec.given) + '</span> · Correct spelling: <span class="en">' + esc(rec.correctText) + '</span> 📕 Added to mistake book'; }
+    else { fbEl.className = "fb no"; fbEl.innerHTML = parentMode ? '❌ 第一次答錯。第一次答案 First answer: <span class="en">' + esc(rec.given) + '</span> · 正確寫法：<span class="en">' + esc(rec.correctText) + '</span> 📕 已加入錯題簿' : '❌ First attempt wrong. First answer: <span class="en">' + esc(rec.given) + '</span> · 📕 Recorded. The correct spelling is only shown in parent mode.'; }
     fbEl.insertAdjacentHTML("beforeend", ' <span class="locktag">' + (parentMode ? "🔒 第一次答案已鎖定" : "🔒 First answer locked") + '</span>');
   } else {
     const f = sciFirstFB(rec); fbEl.className = f.cls; fbEl.innerHTML = f.html;
@@ -1105,7 +1106,7 @@ function dictHTML(dayIdx, kind){
         '<input type="text" id="' + rid + '_in" placeholder="' + (kind==="words" ? (parentMode ? "輸入單詞 type the word" : "Type the word") : (parentMode ? "輸入句子 type the sentence" : "Type the sentence")) + '" autocomplete="off" autocapitalize="off" spellcheck="false" style="' + (kind==="sent"?"min-width:300px;flex:1":"") + '">' +
         '<button class="small ok" data-dcheck="' + kind + '" data-i="' + i + '">' + (parentMode ? "檢查 Check" : "Check") + '</button>' +
         '<span class="fb" id="' + rid + '_fb"></span>' +
-        '<span class="en ans" style="display:none;color:#1f4f9e;font-weight:700">' + esc(w) + '</span></div>'; }).join("") +
+        (parentMode ? '<span class="en ans" style="display:none;color:#1f4f9e;font-weight:700">' + esc(w) + '</span>' : "") + '</div>'; }).join("") +
     '</div>';
 }
 function checkDict(dayIdx, kind, i){
@@ -1226,7 +1227,7 @@ function renderMistakes(){
       body +
       '<div style="margin-top:6px;display:flex;gap:8px;flex-wrap:wrap">' +
         '<button class="small" data-mretry="' + idx + '">' + (parentMode ? "再檢查 Retry" : "Retry") + '</button>' +
-        '<button class="small sec" data-mshow="' + idx + '">' + (parentMode ? "看答案 Show answer" : "Show answer") + '</button>' +
+        (parentMode ? '<button class="small sec" data-mshow="' + idx + '">看答案 Show answer</button>' : "") +
         '<button class="small ok" data-mmaster="' + idx + '">' + (m.mastered ? (parentMode ? "↩ 取消已掌握" : "↩ Not mastered yet") : (parentMode ? "⭐ 已掌握 Mastered" : "⭐ Mastered")) + '</button>' +
         (parentMode ? '<button class="small sec" data-mdel="' + idx + '">刪除 Delete</button>' : "") +
       '</div><div class="fb" id="mk_' + idx + '_fb"></div></div>';
@@ -1435,7 +1436,7 @@ function renderMistakes(){
       ((m.retries && m.retries.length) ? '<div class="rlist">' + m.retries.map((r, k) => '<div class="ritem ' + (r.ok ? "good" : "no") + '">重做 ' + (k + 1) + "：" + mesc(r.given) + (r.ok ? " ✅" : " ❌") + '</div>').join("") + '</div>' : "") + body +
       '<div style="margin-top:6px;display:flex;gap:8px;flex-wrap:wrap">' +
         '<button class="small" data-mretry="' + idx + '">再檢查 Retry</button>' +
-        '<button class="small sec" data-mshow="' + idx + '">看答案</button>' +
+        (parentMode ? '<button class="small sec" data-mshow="' + idx + '">看答案</button>' : "") +
         '<button class="small ok" data-mmaster="' + idx + '">' + (m.mastered?"↩ 取消已掌握":"⭐ 已掌握") + '</button>' +
         (parentMode ? '<button class="small sec" data-mdel="' + idx + '">刪除</button>' : "") +
       '</div><div class="fb" id="mmk_' + idx + '_fb"></div></div>';
@@ -1455,7 +1456,7 @@ function renderMistakes(){
       else ok = m.ans.some(a => mnorm(a) === mnorm(given) || (a.includes("、") && mlistEq(a, given)));
     }
     if (ok) { f.className = "fb good"; f.innerHTML = "✅ 答對了！可以按「已掌握」。"; }
-    else { f.className = "fb no"; f.innerHTML = "❌ 還未對。正確答案：" + mesc(m.correctText); m.wrong = (m.wrong||1) + 1; m.retries = (m.retries || []).concat([{given: m.type==="mc" ? m.opts[+given] : given, ok, at: nowStr()}]); msave("mistakes", mMistakes); }
+    else { f.className = "fb no"; f.innerHTML = parentMode ? "❌ 還未對。正確答案：" + mesc(m.correctText) : "❌ 還未對。再看一次今日重點。"; m.wrong = (m.wrong||1) + 1; m.retries = (m.retries || []).concat([{given: m.type==="mc" ? m.opts[+given] : given, ok, at: nowStr()}]); msave("mistakes", mMistakes); }
     if (ok) { m.retries = (m.retries || []).concat([{given: m.type==="mc" ? m.opts[+given] : given, ok, at: nowStr()}]); msave("mistakes", mMistakes); }
     renderMistakes();
   });
@@ -1470,7 +1471,8 @@ function mApplyLock(rec, prefix, mcOpts){
   if (btn) { btn.disabled = true; btn.textContent = "🔒 已鎖定"; }
   const lock = ' <span class="locktag">🔒 第一次答案已鎖定</span>';
   if (rec.ok) { fbEl.className = "fb good"; fbEl.innerHTML = "✅ 正確！ 第一次答案：" + mesc(rec.given) + (rec.term ? "" : " <span class='expl'>" + mesc(rec.ex || "") + "</span>") + lock; }
-  else { fbEl.className = "fb no"; fbEl.innerHTML = "❌ 第一次答錯。第一次答案：" + mesc(rec.given) + "<br>正確答案：" + mesc(rec.correctText) + " <span class='expl'>" + mesc(rec.ex || "") + "</span><br><span class='expl'>已加入數學錯題簿 📕</span>" + lock; }
+  else if (parentMode) { fbEl.className = "fb no"; fbEl.innerHTML = "❌ 第一次答錯。第一次答案：" + mesc(rec.given) + "<br>正確答案：" + mesc(rec.correctText) + " <span class='expl'>" + mesc(rec.ex || "") + "</span><br><span class='expl'>已加入數學錯題簿 📕</span>" + lock; }
+  else { fbEl.className = "fb no"; fbEl.innerHTML = "❌ 第一次答錯。第一次答案：" + mesc(rec.given) + "<br><span class='expl'>📕 已記錄在數學錯題簿。正確答案只在家長模式顯示。</span>" + lock; }
   if (!rec.ok) {
     const rp = "mrt_" + prefix;
     const rb = ensureRetry(fbEl, rp + "_retry", retryHTML(rec, rp, mcOpts, "🔁 另外重做（不會改變上面的第一次答案）"));
@@ -1566,7 +1568,9 @@ const EngApp = (() => {
     }
     if (box){ const b=box.querySelector('button[data-eng-check]'); if (b){ b.disabled=true; b.textContent='🔒 Locked'; } }
     fb.className = rec.ok ? 'fb good' : 'fb no';
-    fb.innerHTML = (rec.ok ? '✅ Correct! ' : '❌ First answer locked: '+esc(rec.given===""?"(blank)":rec.given)+'<br>Answer: '+esc(rec.correctText)+' ') + '<span class="locktag">🔒 First answer locked</span><div class="expl">'+esc(rec.explain||'')+'</div>';
+    if (rec.ok) fb.innerHTML = '✅ Correct! <span class="locktag">🔒 First answer locked</span><div class="expl">'+esc(rec.explain||'')+'</div>';
+    else if (parentMode) fb.innerHTML = '❌ First answer locked: '+esc(rec.given===""?"(blank)":rec.given)+'<br>Answer: '+esc(rec.correctText)+' <span class="locktag">🔒 First answer locked</span><div class="expl">'+esc(rec.explain||'')+'</div>';
+    else fb.innerHTML = '❌ First attempt wrong. First answer: '+esc(rec.given===""?"(blank)":rec.given)+' <span class="locktag">🔒 First answer locked</span><div class="expl">This mistake has been recorded. The correct answer is only shown in parent mode.</div>';
     if (!rec.ok) {
       let rb = document.getElementById('ert_'+rec.id.replace(/[^\w]/g,'_')+'_box');
       if (!rb){ fb.insertAdjacentHTML('afterend', retryBoxHTML(rec, (q.type==='mc'||q.type==='tf')?q.options:null)); }
@@ -1578,7 +1582,9 @@ const EngApp = (() => {
     const inp = document.getElementById(prefix+i); const fb = document.getElementById(prefix+'fb'+i); if (!inp||!fb) return;
     inp.value = rec.raw; inp.readOnly = true; inp.classList.add('locked');
     fb.className = rec.ok ? 'fb good' : 'fb no';
-    fb.innerHTML = (rec.ok?'✅ Correct':'❌ First: '+esc(rec.given===""?"(blank)":rec.given)+' · Answer: '+esc(rec.correctText)) + ' <span class="locktag">🔒</span>';
+    if (rec.ok) fb.innerHTML = '✅ Correct <span class="locktag">🔒</span>';
+    else if (parentMode) fb.innerHTML = '❌ First: '+esc(rec.given===""?"(blank)":rec.given)+' · Answer: '+esc(rec.correctText)+' <span class="locktag">🔒</span>';
+    else fb.innerHTML = '❌ First attempt wrong. First: '+esc(rec.given===""?"(blank)":rec.given)+' <span class="locktag">🔒</span> Recorded. The correct answer is only shown in parent mode.';
     if (!rec.ok){
       const id = 'ert_'+rec.id.replace(/[^\w]/g,'_')+'_box';
       if (!document.getElementById(id)) fb.insertAdjacentHTML('afterend', retryBoxHTML(rec, null));
@@ -1680,7 +1686,7 @@ const EngApp = (() => {
       if (!norm(given)){ document.getElementById('efb'+qi).textContent='Please type an answer.'; return; }
       ok = (q.answers||[]).map(norm).includes(norm(given));
     }
-    if (!ok) addMistake({id, date:d.date, kind:'practice', prompt:q.prompt, given, explain: parentMode?('Answer: '+correctText+' · '+(q.explain||'')):'Ask a parent, or check again after studying.'});
+    if (!ok) addMistake({id, date:d.date, kind:'practice', prompt:q.prompt, given, explain: 'Answer: '+correctText+' · '+(q.explain||'')});
     const rec = firstPut({id, day:d.date, subject:'english', kind:'practice', order:qi, question:q.prompt, qtype:q.type, sel:selIdx, raw, given, ok, correctText, explain:q.explain||'', at:nowStr(), retries:[]});
     applyQLock(rec, qi, q);
     document.querySelectorAll('[data-eng-retry]').forEach(b => b.onclick = () => retryFirst(b.getAttribute('data-eng-retry')));
@@ -1693,7 +1699,7 @@ const EngApp = (() => {
       const inp=document.getElementById('ew'+wi); const raw=inp?inp.value:'';
       if (!norm(raw)) return;
       const ok = norm(raw)===norm(w);
-      if (!ok) addMistake({id, date:d.date, kind:'word', prompt:'Spell', given:raw, explain: parentMode?('Answer: '+w):'Ask a parent for the spelling.'});
+      if (!ok) addMistake({id, date:d.date, kind:'word', prompt:'Spell', given:raw, explain: 'Answer: '+w});
       const rec=firstPut({id, day:d.date, subject:'english', kind:'word', order:1000+wi, question:'Word dictation '+(wi+1), raw, given:raw, ok, correctText:w, at:nowStr(), retries:[]});
       applyDictLock(rec,'word',wi); if (ok) right++; else wrong++;
     });
@@ -1709,7 +1715,7 @@ const EngApp = (() => {
       const inp=document.getElementById('es'+si); const raw=inp?inp.value:'';
       if (!norm(raw)) return;
       const ok = norm(raw)===norm(text);
-      if (!ok) addMistake({id, date:d.date, kind:'sentence', prompt:'Sentence', given:raw, explain: parentMode?('Answer: '+text):'Ask a parent.'});
+      if (!ok) addMistake({id, date:d.date, kind:'sentence', prompt:'Sentence', given:raw, explain: 'Answer: '+text});
       const rec=firstPut({id, day:d.date, subject:'english', kind:'sentence', order:2000+si, question:'Sentence dictation '+(si+1), raw, given:raw, ok, correctText:text, at:nowStr(), retries:[]});
       applyDictLock(rec,'sent',si); if (ok) right++; else wrong++;
     });
@@ -1744,7 +1750,9 @@ const EngApp = (() => {
     else list.slice().reverse().forEach(m=>{
       h+='<div class="mk"><span class="tag">'+esc(m.kind)+'</span><span class="tag">'+esc(m.date)+'</span><div style="font-weight:700;margin-top:4px">'+esc(m.prompt)+'</div>';
       if (m.given!==undefined) h+='<div style="font-size:15px">First answer: '+esc(m.given===""?"(blank)":m.given)+' 🔒</div>';
-      h+='<div class="expl">'+esc(m.explain||'')+'</div></div>';
+      if (parentMode) { const fr = firstGet(m.id); h+='<div class="expl">'+(fr ? 'Answer: '+esc(fr.correctText)+(fr.explain ? ' · '+esc(fr.explain) : '') : esc(m.explain||''))+'</div>'; }
+      else h+='<div class="expl">Recorded. The correct answer is only shown in parent mode.</div>';
+      h+='</div>';
     });
     const el=document.getElementById('engMistakeBook'); if (el) el.innerHTML=h;
     const clr=document.getElementById('engClearMist'); if (clr) clr.onclick=()=>{ if (confirm('Clear all English mistakes?')){ save('mistakes',[]); renderMistake(); }};
@@ -1809,7 +1817,13 @@ const ChiApp = (() => {
     }
     if (box){ const b=box.querySelector('button[data-chi-check]'); if (b){ b.disabled=true; b.textContent='🔒 已鎖定'; } }
     fb.className = rec.ok ? 'fb good' : 'fb no';
-    fb.innerHTML = (rec.ok ? '✅ 正確！' : '❌ 第一次答案：'+esc(rec.given===""?"（空白）":rec.given)+'<br>正確答案：'+esc(rec.correctText)+' ') + '<span class="locktag">🔒 第一次已鎖定</span><div class="expl">'+esc(rec.explain||'')+'</div>';
+    if (rec.ok) {
+      fb.innerHTML = '✅ 正確！ <span class="locktag">🔒 第一次已鎖定</span><div class="expl">'+esc(rec.explain||'')+'</div>';
+    } else if (parentMode) {
+      fb.innerHTML = '❌ 第一次答案：'+esc(rec.given===""?"（空白）":rec.given)+'<br>正確答案：'+esc(rec.correctText)+' <span class="locktag">🔒 第一次已鎖定</span><div class="expl">'+esc(rec.explain||'')+'</div>';
+    } else {
+      fb.innerHTML = '❌ 第一次答錯。第一次答案：'+esc(rec.given===""?"（空白）":rec.given)+' <span class="locktag">🔒 第一次已鎖定</span><div class="expl">已記錄這次錯誤。正確答案只在家長模式顯示。</div>';
+    }
     if (!rec.ok) {
       const pid = 'crt_'+rec.id.replace(/[^\w\u4e00-\u9fff]/g,'_')+'_box';
       if (!document.getElementById(pid)) fb.insertAdjacentHTML('afterend', retryBoxHTML(rec, (q.type==='mc'||q.type==='tf')?(q.type==='tf'?['正確','錯誤']:q.options):null));
@@ -1821,7 +1835,9 @@ const ChiApp = (() => {
     const inp = document.getElementById(prefix+i); const fb = document.getElementById(prefix+'fb'+i); if (!inp||!fb) return;
     inp.value = rec.raw; inp.readOnly = true; inp.classList.add('locked');
     fb.className = rec.ok ? 'fb good' : 'fb no';
-    fb.innerHTML = (rec.ok?'✅ 正確':'❌ 第一次：'+esc(rec.given===""?"（空白）":rec.given)+' · 答案：'+esc(rec.correctText)) + ' <span class="locktag">🔒</span>';
+    if (rec.ok) fb.innerHTML = '✅ 正確 <span class="locktag">🔒</span>';
+    else if (parentMode) fb.innerHTML = '❌ 第一次：'+esc(rec.given===""?"（空白）":rec.given)+' · 答案：'+esc(rec.correctText)+' <span class="locktag">🔒</span>';
+    else fb.innerHTML = '❌ 第一次答錯。第一次：'+esc(rec.given===""?"（空白）":rec.given)+' <span class="locktag">🔒</span> 已記錄，正確答案只在家長模式顯示。';
     if (!rec.ok){
       const id = 'crt_'+rec.id.replace(/[^\w\u4e00-\u9fff]/g,'_')+'_box';
       if (!document.getElementById(id)) fb.insertAdjacentHTML('afterend', retryBoxHTML(rec, null));
@@ -1970,7 +1986,9 @@ const ChiApp = (() => {
     else list.slice().reverse().forEach(m=>{
       h+='<div class="mk"><span class="tag">'+esc(m.kind)+'</span><span class="tag">'+esc(m.date)+'</span><div style="font-weight:700;margin-top:4px">'+esc(m.prompt)+'</div>';
       if (m.given!==undefined) h+='<div style="font-size:15px">第一次答案：'+esc(m.given===""?"（空白）":m.given)+' 🔒</div>';
-      h+='<div class="expl">'+esc(m.explain||'')+'</div></div>';
+      if (parentMode) h+='<div class="expl">'+esc(m.explain||'')+'</div>';
+      else h+='<div class="expl">已記錄。正確答案只在家長模式顯示。</div>';
+      h+='</div>';
     });
     const el=document.getElementById('chiMistakeBook'); if (el) el.innerHTML=h;
     const clr=document.getElementById('chiClearMist'); if (clr) clr.onclick=()=>{ if (confirm('確定清空所有中文錯題？')){ save('mistakes',[]); renderMistake(); }};
