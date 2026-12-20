@@ -93,6 +93,18 @@ button, a, label, input{-webkit-tap-highlight-color:rgba(47,111,214,.18);touch-a
 .wrap{padding-left:max(14px, env(safe-area-inset-left));padding-right:max(14px, env(safe-area-inset-right))}
 @media (max-width: 900px){ header h1{font-size:24px} .days{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))} }
 @media (max-width: 600px){ body{font-size:17px} .dict .row input[type=text]{min-width:0;flex:1 1 160px} input[type=text]{min-width:0;width:100%} }
+.locked{background:#f1f3f7 !important;color:#1f2a3a;border-color:#b9c6dc !important}
+.lockedopt{opacity:.85;cursor:default}
+.locktag{display:inline-block;margin-left:6px;font-size:14px;font-weight:700;color:#7a4b00;background:#fff4d6;border-radius:8px;padding:1px 8px}
+.retrybox{margin-top:8px;padding:8px 10px;border:2px dashed #9fb6dc;border-radius:10px;background:#f7faff;font-weight:400}
+.retrybox .rh{font-size:15px;color:#1f4f9e;font-weight:700;margin-bottom:6px}
+.ritem{font-size:16px;font-weight:700;margin-top:4px}
+.ritem.good{color:var(--ok)} .ritem.no{color:var(--bad)}
+.parentrec table{width:100%;border-collapse:collapse;font-size:15px}
+.parentrec th,.parentrec td{border:1px solid #e0d3b0;padding:6px 8px;text-align:left;vertical-align:top}
+.parentrec th{background:#fff8e6}
+.parentrec td.good{color:var(--ok);font-weight:700} .parentrec td.no{color:var(--bad);font-weight:700}
+.parentonly{font-size:14px;color:var(--muted)}
 </style>
 </head>
 <body>
@@ -781,7 +793,7 @@ function applyChrome(){
   if (msg && msg.dataset.state) msg.textContent = timerMsg(msg.dataset.state);
 }
 function rerenderAll(){
-  renderSubjects(); renderAreas(); applyChrome();
+  renderSubjects(); renderAreas(); applyChrome(); renderParentRecord();
   if (curSub === "maths") MathApp.show();
 }
 function setupParent(){
@@ -822,11 +834,131 @@ function speak(text, slow){
   speechSynthesis.speak(u);
 }
 
+/* ===================== FIRST-ATTEMPT LOCK (added) ===================== */
+const FIRST_KEY = "jamieFirst2026";
+const firstAll = () => { try { const v = JSON.parse(localStorage.getItem(FIRST_KEY) || "{}"); return (v && typeof v === "object") ? v : {}; } catch (e) { return {}; } };
+const firstGet = id => firstAll()[id] || null;
+const firstPut = rec => { const all = firstAll(); if (!all[rec.id]) { all[rec.id] = rec; try { localStorage.setItem(FIRST_KEY, JSON.stringify(all)); } catch (e) {} } return all[rec.id]; };
+function firstRetry(id, r){
+  const all = firstAll(); const rec = all[id]; if (!rec) return null;
+  rec.retries = rec.retries || []; rec.retries.push(r);
+  try { localStorage.setItem(FIRST_KEY, JSON.stringify(all)); } catch (e) {}
+  return rec;
+}
+const nowStr = () => { const t = new Date(); const p = n => String(n).padStart(2, "0"); return t.getFullYear() + "-" + p(t.getMonth()+1) + "-" + p(t.getDate()) + " " + p(t.getHours()) + ":" + p(t.getMinutes()); };
+function lockInputs(box, name, inputId, sel){
+  if (!box) return;
+  if (name) box.querySelectorAll('input[name="' + name + '"]').forEach(r => { if (sel !== null && sel !== undefined && String(r.value) === String(sel)) r.checked = true; r.disabled = true; const lb = r.closest("label"); if (lb) lb.classList.add("lockedopt"); });
+  if (inputId) { const inp = document.getElementById(inputId); if (inp) { inp.readOnly = true; inp.classList.add("locked"); } }
+}
+function retryHTML(rec, prefix, mc, label){
+  let h = '<div class="retrybox" id="' + prefix + '_retry"><div class="rh">' + label + '</div>';
+  if (mc) h += '<div class="opts">' + mc.map((o, j) => '<label><input type="radio" name="' + prefix + '_r" value="' + j + '"><span>' + esc(o) + '</span></label>').join("") + '</div>';
+  else h += '<input type="text" id="' + prefix + '_rin" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Try again here">';
+  h += ' <button class="small sec" data-fretry="' + esc(rec.id) + '">Retry</button><div class="rlist" id="' + prefix + '_rlist">' + retryListHTML(rec, false) + '</div></div>';
+  return h;
+}
+function retryListHTML(rec, zh){
+  return (rec.retries || []).map((r, k) => '<div class="ritem ' + (r.ok ? "good" : "no") + '">' + (zh ? "重做 " : "Retry ") + (k + 1) + ": " + esc(r.given === "" ? (zh ? "（空白）" : "(blank)") : r.given) + " → " + (r.ok ? (zh ? "✅ 正確" : "✅ Correct") : (zh ? "❌ 錯誤" : "❌ Wrong")) + '</div>').join("");
+}
+function ensureRetry(fbEl, boxId, html){
+  const box = document.getElementById(boxId);
+  if (box) return box;
+  fbEl.insertAdjacentHTML("afterend", html);
+  return document.getElementById(boxId);
+}
+
+/* Science */
+function sciFirstFB(rec){
+  const g = esc(parentMode ? rec.given : optEn(rec.given));
+  const c = esc(parentMode ? rec.correctText : optEn(rec.correctText));
+  const lock = ' <span class="locktag">' + (parentMode ? "🔒 第一次答案已鎖定" : "🔒 First answer locked") + '</span>';
+  if (rec.ok) return { cls: "fb good", html: (parentMode ? "✅ 正確！Correct! " : "✅ Correct! ") + (parentMode ? "第一次答案 First answer: " : "First answer: ") + "<span class='en'>" + g + "</span> <span class='expl'>" + esc(rec.ex || "") + "</span>" + lock };
+  return { cls: "fb no", html: (parentMode ? "❌ 第一次答錯。第一次答案 First answer: " : "❌ First attempt wrong. First answer: ") + "<span class='en'>" + g + "</span><br>" + (parentMode ? "正確答案 Answer: " : "Answer: ") + "<span class='en'>" + c + "</span> <span class='expl'>" + esc(rec.ex || "") + "</span><br><span class='expl'>" + (parentMode ? "已加入錯題簿 📕 Added to mistake book" : "📕 Added to mistake book") + "</span>" + lock };
+}
+function sciApplyLock(rec, qid, mcOpts){
+  const box = document.getElementById(qid); if (!box) return;
+  const isDict = rec.kindType === "dict";
+  if (rec.sel !== null && rec.sel !== undefined) lockInputs(box, qid, null, rec.sel);
+  else { const inp = document.getElementById(qid + "_in"); if (inp) { inp.value = rec.raw; inp.readOnly = true; inp.classList.add("locked"); } }
+  const btn = box.querySelector("[data-check], [data-dcheck]");
+  if (btn) { btn.disabled = true; btn.textContent = parentMode ? "🔒 已鎖定 Locked" : "🔒 Locked"; }
+  const fbEl = document.getElementById(qid + "_fb");
+  if (isDict) {
+    if (rec.ok) { fbEl.className = "fb good"; fbEl.textContent = (parentMode ? "✅ 正確！第一次答案 First answer: " : "✅ Correct! First answer: ") + rec.given; }
+    else { fbEl.className = "fb no"; fbEl.innerHTML = parentMode ? '❌ 第一次答錯。第一次答案 First answer: <span class="en">' + esc(rec.given) + '</span> · 正確寫法：<span class="en">' + esc(rec.correctText) + '</span> 📕 已加入錯題簿' : '❌ First attempt wrong. First answer: <span class="en">' + esc(rec.given) + '</span> · Correct spelling: <span class="en">' + esc(rec.correctText) + '</span> 📕 Added to mistake book'; }
+    fbEl.insertAdjacentHTML("beforeend", ' <span class="locktag">' + (parentMode ? "🔒 第一次答案已鎖定" : "🔒 First answer locked") + '</span>');
+  } else {
+    const f = sciFirstFB(rec); fbEl.className = f.cls; fbEl.innerHTML = f.html;
+  }
+  if (!rec.ok) {
+    const prefix = "rt_" + qid;
+    const opts = mcOpts ? mcOpts.map(o => parentMode ? o : optEn(o)) : null;
+    const rb = ensureRetry(fbEl, prefix + "_retry", retryHTML(rec, prefix, opts, parentMode ? "🔁 另外重做（不會改變上面的第一次答案）Try again here. Your first answer stays above." : "🔁 Try again here. Your first answer stays above."));
+    rb.querySelector("[data-fretry]").onclick = () => sciRetry(rec.id, qid, rb);
+    const rl = rb.querySelector(".rlist"); if (rl) rl.innerHTML = retryListHTML(rec, parentMode);
+  }
+}
+function sciRetry(id, qid, rb){
+  const rec = firstGet(id); if (!rec) return;
+  let given = "", ok = false;
+  if (rec.sel !== null && rec.sel !== undefined) {
+    const s = rb.querySelector('input[name="rt_' + qid + '_r"]:checked');
+    if (!s) { alert(parentMode ? "請先選擇。" : "Please choose an answer."); return; }
+    given = rec.opts ? (parentMode ? rec.opts[+s.value] : optEn(rec.opts[+s.value])) : s.value; ok = (+s.value === rec.a);
+  } else {
+    const inp = rb.querySelector("#rt_" + qid + "_rin"); given = inp ? inp.value : "";
+    if (!norm(given)) { alert(parentMode ? "請先輸入。" : "Please type an answer."); return; }
+    ok = rec.dict ? norm(given) === norm(rec.correctText) : (rec.ans || []).map(norm).includes(norm(given));
+    if (inp) inp.value = "";
+  }
+  const nr = firstRetry(id, { given, ok, at: nowStr() });
+  rb.querySelector(".rlist").innerHTML = retryListHTML(nr, parentMode);
+}
+function sciRestoreDay(i){
+  const d = DAYS[i]; const all = firstAll();
+  d.quiz.forEach((q, j) => { const id = "q" + i + "_" + j; if (all[id]) sciApplyLock(all[id], id, q.type === "mc" ? q.opts : null); });
+  d.experiment.qs.forEach((q, j) => { const id = "e" + i + "_" + j; if (all[id]) sciApplyLock(all[id], id, q.type === "mc" ? q.opts : null); });
+  ["words", "sent"].forEach(kind => { const list = kind === "words" ? d.words : d.sentences; list.forEach((w, k) => { const id = "d" + i + "_" + kind + "_" + k; if (all[id]) sciApplyLock(all[id], id, null); }); });
+  const fbs = [...document.querySelectorAll("#quizCard .q > .fb, #expCard .q > .fb")];
+  const done = fbs.filter(f => f.classList.contains("good") || f.classList.contains("no")).length;
+  const good = fbs.filter(f => f.classList.contains("good")).length;
+  const qs = document.getElementById("quizScore");
+  if (qs) qs.textContent = done ? (parentMode ? "已檢查 " + done + " 題，正確 " + good + " 題。Checked " + done + ", correct " + good + "." : "Checked " + done + ", correct " + good + ".") : "";
+}
+/* Parent record */
+function renderParentRecord(){
+  let el = document.getElementById("parentRecord");
+  if (!el) {
+    el = document.createElement("div"); el.className = "card parentrec"; el.id = "parentRecord";
+    const foot = document.querySelector(".foot");
+    if (foot && foot.parentNode) foot.parentNode.insertBefore(el, foot); else document.body.appendChild(el);
+  }
+  if (!parentMode) { el.style.display = "none"; el.innerHTML = ""; return; }
+  el.style.display = "";
+  const all = firstAll();
+  const rows = Object.values(all).sort((a, b) => String(a.day).localeCompare(String(b.day)) || String(a.subject).localeCompare(String(b.subject)) || (a.order || 0) - (b.order || 0));
+  const subjName = s => s === "science" ? "科學 Science" : s === "maths" ? "數學 Mathematics" : s;
+  const dayTxt = x => { const p = String(x).split("-"); return (+p[p.length - 1]) + " Dec"; };
+  let h = '<div class="taskhead"><h3>👨‍👩‍👧 家長紀錄：Jamie 第一次寫的答案 Parent record: first answers</h3><span class="zh">共 ' + rows.length + ' 項已核對</span></div>' +
+    '<p class="zh" style="font-size:15px">只在家長模式顯示。記錄 Jamie 每次按「檢查」時第一次寫的答案，之後不能更改。重做另外記錄，不會取代第一次答案。紀錄儲存在這部裝置的這個瀏覽器裏。</p>';
+  if (!rows.length) h += '<p class="zh">還沒有已核對的答案。</p>';
+  else {
+    h += '<div style="overflow-x:auto"><table><thead><tr><th>日期</th><th>科目</th><th>類別</th><th>題目</th><th>第一次答案</th><th>結果</th><th>正確答案</th><th>重做</th></tr></thead><tbody>';
+    rows.forEach(r => {
+      const rt = (r.retries || []).map((x, k) => (k + 1) + ". " + esc(x.given) + (x.ok ? " ✅" : " ❌")).join("<br>");
+      h += '<tr><td>' + esc(dayTxt(r.day)) + '</td><td>' + esc(subjName(r.subject)) + '</td><td>' + esc(r.kind || "") + '</td><td>' + esc(r.question) + (r.speak && r.dict ? '<br><span style="color:#5b6b82">（讀出：' + esc(r.speak) + '）</span>' : "") + (r.zh ? '<br><span class="pnote">' + esc(r.zh) + '</span>' : "") + '</td><td><b>' + esc(r.given) + '</b></td><td class="' + (r.ok ? "good" : "no") + '">' + (r.ok ? "✅ 正確" : "❌ 錯誤") + '</td><td>' + esc(r.correctText) + '</td><td>' + (rt || "—") + '</td></tr>';
+    });
+    h += '</tbody></table></div>';
+  }
+  el.innerHTML = h;
+}
+
 /* ===================== MISTAKES ===================== */
 function addMistake(m){
   const i = mistakes.findIndex(x => x.id === m.id);
-  if (i >= 0) { mistakes[i] = Object.assign({}, mistakes[i], m, {mastered:false, wrong:(mistakes[i].wrong||1)+1}); }
-  else { mistakes.push(Object.assign({mastered:false, wrong:1}, m)); }
+  if (i >= 0) { const first = mistakes[i].firstGiven !== undefined ? mistakes[i].firstGiven : mistakes[i].given; mistakes[i] = Object.assign({}, mistakes[i], m, {given:first, firstGiven:first, wrong:(mistakes[i].wrong||1)+1}); }
+  else { mistakes.push(Object.assign({mastered:false, wrong:1, firstGiven:m.given}, m)); }
   save("mistakes", mistakes); renderMistakes();
 }
 
@@ -874,15 +1006,17 @@ function qHTML(q, qid){
     body + '<button class="small" data-check="' + qid + '">' + (parentMode ? "檢查答案 Check" : "Check") + '</button><div class="fb" id="' + qid + '_fb"></div></div>';
 }
 function checkQ(q, qid, dayIdx, kind){
+  const prev = firstGet(qid);
+  if (prev) { sciApplyLock(prev, qid, q.type === "mc" ? q.opts : null); return prev.ok; }
   const fbEl = document.getElementById(qid + "_fb");
-  let given = "", correct = false, correctText = "";
+  let given = "", correct = false, correctText = "", selIdx = null, raw = "";
   if (q.type === "mc") {
     const sel = document.querySelector('input[name="' + qid + '"]:checked');
     if (!sel) { fbEl.className = "fb"; fbEl.textContent = parentMode ? "請先選擇答案。Please choose an answer." : "Please choose an answer."; return null; }
-    given = parentMode ? q.opts[+sel.value] : optEn(q.opts[+sel.value]); correct = (+sel.value === q.a); correctText = parentMode ? q.opts[q.a] : optEn(q.opts[q.a]);
+    selIdx = +sel.value; raw = sel.value; given = q.opts[+sel.value]; correct = (+sel.value === q.a); correctText = q.opts[q.a];
   } else {
     const inp = document.getElementById(qid + "_in");
-    given = inp.value; if (!norm(given)) { fbEl.className = "fb"; fbEl.textContent = parentMode ? "請先輸入答案。Please type an answer." : "Please type an answer."; return null; }
+    given = inp.value; raw = inp.value; if (!norm(given)) { fbEl.className = "fb"; fbEl.textContent = parentMode ? "請先輸入答案。Please type an answer." : "Please type an answer."; return null; }
     correct = q.ans.map(norm).includes(norm(given)); correctText = q.ans[0];
   }
   if (correct) { fbEl.className = "fb good"; fbEl.innerHTML = (parentMode ? "✅ 正確！Correct! " : "✅ Correct! ") + "<span class='expl'>" + esc(q.ex || "") + "</span>"; }
@@ -890,6 +1024,9 @@ function checkQ(q, qid, dayIdx, kind){
     fbEl.className = "fb no"; fbEl.innerHTML = (parentMode ? "❌ 再想想。你的答案 Your answer: " : "❌ Try again. Your answer: ") + "<span class='en'>" + esc(given) + "</span><br>" + (parentMode ? "正確答案 Answer: " : "Answer: ") + "<span class='en'>" + esc(correctText) + "</span> <span class='expl'>" + esc(q.ex || "") + "</span><br><span class='expl'>" + (parentMode ? "已加入錯題簿 📕 Added to mistake book" : "📕 Added to mistake book") + "</span>";
     addMistake({id: qid, day: DAYS[dayIdx].d, kind, q: q.q, zh: q.zh || "", type: q.type, opts: q.opts || null, a: q.a, ans: q.ans || null, given, correctText, ex: q.ex || ""});
   }
+  const rec = firstPut({id: qid, subject: "science", day: DAYS[dayIdx].d, kind, kindType: "q", order: (qid[0] === "e" ? 1000 : 0) + (+qid.split("_")[1]), question: q.q, zh: q.zh || "", type: q.type, sel: selIdx, raw, given, ok: correct, correctText, ans: q.ans || null, a: q.a, opts: q.opts || null, ex: q.ex || "", at: nowStr(), retries: []});
+  sciApplyLock(rec, qid, q.type === "mc" ? q.opts : null);
+  renderParentRecord();
   return correct;
 }
 
@@ -911,6 +1048,8 @@ function dictHTML(dayIdx, kind){
     '</div>';
 }
 function checkDict(dayIdx, kind, i){
+  const prev = firstGet("d" + dayIdx + "_" + kind + "_" + i);
+  if (prev) { sciApplyLock(prev, prev.id, null); return prev.ok; }
   const d = DAYS[dayIdx]; const target = (kind === "words" ? d.words : d.sentences)[i];
   const rowId = "d" + dayIdx + "_" + kind + "_" + i;
   const given = document.getElementById(rowId + "_in").value;
@@ -922,6 +1061,9 @@ function checkDict(dayIdx, kind, i){
     fbEl.className = "fb no"; fbEl.innerHTML = parentMode ? '❌ 正確寫法：<span class="en">' + esc(target) + '</span> 📕 已加入錯題簿' : '❌ Try again. Your answer: <span class="en">' + esc(given) + '</span> · Correct spelling: <span class="en">' + esc(target) + '</span> 📕 Added to mistake book';
     addMistake({id: rowId, day: d.d, kind: kind === "words" ? "默寫單詞 Word dictation" : "默寫句子 Sentence dictation", dict: true, q: (kind==="words"?"默寫單詞：聽寫這個單詞 Word dictation: write the word you hear":"默寫句子：聽寫這個句子 Sentence dictation: write the sentence you hear"), speak: target, given, correctText: target});
   }
+  const rec = firstPut({id: rowId, subject: "science", day: d.d, kind: kind === "words" ? "Word dictation" : "Sentence dictation", kindType: "dict", dict: true, order: (kind === "words" ? 2000 : 3000) + i, question: kind === "words" ? "Word dictation: write the word you hear" : "Sentence dictation: write the sentence you hear", speak: target, sel: null, raw: given, given, ok, correctText: target, at: nowStr(), retries: []});
+  sciApplyLock(rec, rowId, null);
+  renderParentRecord();
   return ok;
 }
 
@@ -1000,6 +1142,7 @@ function renderDay(){
   document.getElementById("goMk").onclick = () => document.getElementById("mistakeBook").scrollIntoView({behavior:"smooth"});
   document.getElementById("prevDay").onclick = () => { if (curDay>0){ curDay--; save("curDay",curDay); renderDays(); renderDay(); window.scrollTo(0,0);} };
   document.getElementById("nextDay").onclick = () => { if (curDay<DAYS.length-1){ curDay++; save("curDay",curDay); renderDays(); renderDay(); window.scrollTo(0,0);} };
+  sciRestoreDay(i);
 }
 
 /* ===================== RENDER: MISTAKE BOOK ===================== */
@@ -1007,7 +1150,7 @@ function renderMistakes(){
   const el = document.getElementById("mistakeBook");
   const open = mistakes.filter(m => !m.mastered).length;
   let html = '<div class="taskhead"><h3>' + (parentMode ? "📕 錯題簿 Mistake Book" : "📕 Mistake Book") + '</h3><span class="zh">' + (parentMode ? "未掌握 " + open + " 題 · 全部 " + mistakes.length + " 題" : "Not mastered: " + open + " · Total: " + mistakes.length) + '</span>' +
-    '<button class="small bad" id="clearMk" style="margin-left:auto">' + (parentMode ? "🗑 清空錯題簿 Clear" : "🗑 Clear mistake book") + '</button></div>';
+    (parentMode ? '<button class="small bad" id="clearMk" style="margin-left:auto">🗑 清空錯題簿 Clear</button>' : '<span class="parentonly" style="margin-left:auto">🔒 Only a parent can clear or delete mistakes</span>') + '</div>';
   if (!mistakes.length) html += parentMode ? '<p class="zh">還沒有錯題。做錯的練習、實驗題和默寫會自動出現在這裡。No mistakes yet.</p>' : '<p>No mistakes yet. Wrong practice questions, experiment questions and dictation will appear here automatically.</p>';
   mistakes.forEach((m, idx) => {
     let body = "";
@@ -1017,21 +1160,22 @@ function renderMistakes(){
     html += '<div class="mk ' + (m.mastered?"mastered":"") + '" id="mk_' + idx + '">' +
       '<div><span class="tag">' + esc(m.day.replace("-","/")) + '</span><span class="tag">' + esc(parentMode ? m.kind : kindEn(m.kind)) + '</span>' + (m.mastered?'<span class="tag" style="background:#bfe3cc">' + (parentMode ? "已掌握 Mastered" : "Mastered") + '</span>':"") + '<span class="tag">' + (parentMode ? "錯 " + (m.wrong||1) + " 次" : "Wrong " + (m.wrong||1) + ((m.wrong||1) > 1 ? " times" : " time")) + '</span></div>' +
       '<div class="qt en">' + esc(parentMode ? m.q : qEn(m.q)) + '</div>' + (m.zh && parentMode ? '<div class="qzh pnote">' + esc(m.zh) + '</div>':"") +
-      '<div class="zh" style="font-size:15px">' + (parentMode ? "上次答案 Last answer: " : "Last answer: ") + '<span class="en">' + esc(parentMode ? m.given : optEn(m.given)) + '</span></div>' +
+      '<div class="zh" style="font-size:15px">' + (parentMode ? "第一次答案 First answer: " : "First answer: ") + '<span class="en">' + esc(parentMode ? m.given : optEn(m.given)) + '</span> 🔒</div>' +
+      ((m.retries && m.retries.length) ? '<div class="rlist">' + m.retries.map((r, k) => '<div class="ritem ' + (r.ok ? "good" : "no") + '">' + (parentMode ? "重做 Retry " : "Retry ") + (k + 1) + ": " + esc(parentMode ? r.given : optEn(r.given)) + (r.ok ? " ✅" : " ❌") + '</div>').join("") + '</div>' : "") +
       body +
       '<div style="margin-top:6px;display:flex;gap:8px;flex-wrap:wrap">' +
         '<button class="small" data-mretry="' + idx + '">' + (parentMode ? "再檢查 Retry" : "Retry") + '</button>' +
         '<button class="small sec" data-mshow="' + idx + '">' + (parentMode ? "看答案 Show answer" : "Show answer") + '</button>' +
         '<button class="small ok" data-mmaster="' + idx + '">' + (m.mastered ? (parentMode ? "↩ 取消已掌握" : "↩ Not mastered yet") : (parentMode ? "⭐ 已掌握 Mastered" : "⭐ Mastered")) + '</button>' +
-        '<button class="small sec" data-mdel="' + idx + '">' + (parentMode ? "刪除 Delete" : "Delete") + '</button>' +
+        (parentMode ? '<button class="small sec" data-mdel="' + idx + '">刪除 Delete</button>' : "") +
       '</div><div class="fb" id="mk_' + idx + '_fb"></div></div>';
   });
   el.innerHTML = html;
-  el.querySelector("#clearMk").onclick = () => { if (confirm(parentMode ? "確定清空錯題簿？Clear all mistakes?" : "Clear all mistakes?")) { mistakes = []; save("mistakes", mistakes); renderMistakes(); } };
+  if (el.querySelector("#clearMk")) el.querySelector("#clearMk").onclick = () => { if (!parentMode) return; if (confirm(parentMode ? "確定清空錯題簿？Clear all mistakes?" : "Clear all mistakes?")) { mistakes = []; save("mistakes", mistakes); renderMistakes(); } };
   el.querySelectorAll("[data-mspeak]").forEach(b => b.onclick = () => speak(b.dataset.mspeak, false));
   el.querySelectorAll("[data-mshow]").forEach(b => b.onclick = () => { const m = mistakes[+b.dataset.mshow]; const f = document.getElementById("mk_" + b.dataset.mshow + "_fb"); f.className="fb"; f.innerHTML = (parentMode ? "答案 Answer: " : "Answer: ") + "<span class='en'>" + esc(parentMode ? m.correctText : optEn(m.correctText)) + "</span> " + esc(m.ex||""); });
   el.querySelectorAll("[data-mmaster]").forEach(b => b.onclick = () => { const m = mistakes[+b.dataset.mmaster]; m.mastered = !m.mastered; save("mistakes", mistakes); renderMistakes(); });
-  el.querySelectorAll("[data-mdel]").forEach(b => b.onclick = () => { mistakes.splice(+b.dataset.mdel, 1); save("mistakes", mistakes); renderMistakes(); });
+  el.querySelectorAll("[data-mdel]").forEach(b => b.onclick = () => { if (!parentMode) return; mistakes.splice(+b.dataset.mdel, 1); save("mistakes", mistakes); renderMistakes(); });
   el.querySelectorAll("[data-mretry]").forEach(b => b.onclick = () => {
     const idx = +b.dataset.mretry, m = mistakes[idx], f = document.getElementById("mk_" + idx + "_fb");
     let ok, given;
@@ -1039,7 +1183,9 @@ function renderMistakes(){
     else { given = document.getElementById("mk_" + idx + "_in").value; if (!norm(given)) { f.textContent = parentMode ? "請先輸入。" : "Please type an answer."; return; }
       ok = m.dict ? norm(given) === norm(m.correctText) : m.ans.map(norm).includes(norm(given)); }
     if (ok) { f.className = "fb good"; f.innerHTML = parentMode ? "✅ 答對了！可以按「已掌握」。Correct! You can mark it mastered." : "✅ Correct! You can mark it as mastered."; }
-    else { f.className = "fb no"; f.innerHTML = parentMode ? "❌ 還未對。再聽／再看重點。Not yet." : "❌ Not yet. Listen again or review the key points."; m.wrong = (m.wrong||1) + 1; m.given = given; save("mistakes", mistakes); }
+    else { f.className = "fb no"; f.innerHTML = parentMode ? "❌ 還未對。再聽／再看重點。Not yet." : "❌ Not yet. Listen again or review the key points."; m.wrong = (m.wrong||1) + 1; m.retries = (m.retries || []).concat([{given, ok, at: nowStr()}]); save("mistakes", mistakes); }
+    if (ok) { m.retries = (m.retries || []).concat([{given, ok, at: nowStr()}]); save("mistakes", mistakes); }
+    renderMistakes();
   });
 }
 
@@ -1094,8 +1240,8 @@ const mCorrectText = q => q.type === "mc" ? q.opts[q.a] : q.ans[0];
 const mDayLabel = d => "12月" + (+d.date.slice(8)) + "日";
 function mAddMistake(m){
   const i = mMistakes.findIndex(x => x.id === m.id);
-  if (i >= 0) mMistakes[i] = Object.assign({}, mMistakes[i], m, {mastered:false, wrong:(mMistakes[i].wrong||1)+1});
-  else mMistakes.push(Object.assign({mastered:false, wrong:1}, m));
+  if (i >= 0) { const first = mMistakes[i].firstGiven !== undefined ? mMistakes[i].firstGiven : mMistakes[i].given; mMistakes[i] = Object.assign({}, mMistakes[i], m, {given:first, firstGiven:first, wrong:(mMistakes[i].wrong||1)+1}); }
+  else mMistakes.push(Object.assign({mastered:false, wrong:1, firstGiven:m.given}, m));
   msave("mistakes", mMistakes); renderMistakes();
 }
 function mPct(d){
@@ -1175,6 +1321,7 @@ function renderDay(){
   document.getElementById("mGoMk").onclick = () => document.getElementById("mathMistakeBook").scrollIntoView({behavior:"smooth"});
   document.getElementById("mPrevDay").onclick = () => { if (mCur>0){ mCur--; msave("cur",mCur); renderDays(); renderDay(); window.scrollTo(0,0);} };
   document.getElementById("mNextDay").onclick = () => { if (mCur<MDATA.days.length-1){ mCur++; msave("cur",mCur); renderDays(); renderDay(); window.scrollTo(0,0);} };
+  mRestoreDay(d);
 }
 function updateScore(root){
   const fbs = [...root.querySelectorAll("#mPracticeCard .q .fb")];
@@ -1185,9 +1332,10 @@ function updateScore(root){
 function findQ(id){ for (const d of MDATA.days) for (const q of d.practice) if (q.id === id) return q; return null; }
 function checkQ(d, id){
   const q = findQ(id); const fb = document.getElementById("p_" + id + "_fb");
-  let given;
-  if (q.type === "mc") { const s = document.querySelector('input[name="p_' + id + '"]:checked'); if (!s) { fb.className="fb"; fb.textContent="請先選擇答案。"; return; } given = s.value; }
-  else { given = document.getElementById("p_" + id + "_in").value; if (!mnorm(given)) { fb.className="fb"; fb.textContent="請先輸入答案。"; return; } }
+  const prev = firstGet("math_" + id); if (prev) { mApplyLock(prev, "p_" + id, q.type === "mc" ? q.opts : null); return; }
+  let given, raw;
+  if (q.type === "mc") { const s = document.querySelector('input[name="p_' + id + '"]:checked'); if (!s) { fb.className="fb"; fb.textContent="請先選擇答案。"; return; } given = s.value; raw = s.value; }
+  else { given = document.getElementById("p_" + id + "_in").value; raw = given; if (!mnorm(given)) { fb.className="fb"; fb.textContent="請先輸入答案。"; return; } }
   const ok = mIsCorrect(q, given);
   const givenText = q.type === "mc" ? q.opts[+given] : given;
   if (ok) { fb.className = "fb good"; fb.innerHTML = "✅ 正確！ <span class='expl'>" + mesc(q.ex) + "</span>"; }
@@ -1195,38 +1343,47 @@ function checkQ(d, id){
     fb.className = "fb no"; fb.innerHTML = "❌ 再想想。你的答案：" + mesc(givenText) + "<br>正確答案：" + mesc(mCorrectText(q)) + " <span class='expl'>" + mesc(q.ex) + "</span><br><span class='expl'>已加入數學錯題簿 📕</span>";
     mAddMistake({id, day:d.date, kind:"練習", q:q.q, type:q.type, opts:q.opts||null, a:q.a, ans:q.ans||null, given:givenText, correctText:mCorrectText(q), ex:q.ex});
   }
+  const rec = firstPut({id: "math_" + id, qid: id, subject: "maths", day: d.date, kind: "練習", order: d.practice.indexOf(q), question: q.q, type: q.type, sel: q.type === "mc" ? +given : null, raw, given: givenText, ok, correctText: mCorrectText(q), opts: q.opts || null, a: q.a, ans: q.ans || null, ex: q.ex || "", at: nowStr(), retries: []});
+  mApplyLock(rec, "p_" + id, q.type === "mc" ? q.opts : null);
+  renderParentRecord();
 }
 function checkTerm(d, id){
   const t = d.mathTerms.find(x => x.id === id); const fb = document.getElementById("t_" + id + "_fb");
+  const prev = firstGet("math_t_" + id); if (prev) { mApplyLock(prev, "t_" + id, null); return; }
   const given = document.getElementById("t_" + id + "_in").value;
   if (!mnorm(given)) { fb.className="fb"; fb.textContent="請先輸入。"; return; }
-  if (mTermOk(t, given)) { fb.className="fb good"; fb.textContent = "✅ 正確！" + t.term; }
+  const ok = mTermOk(t, given);
+  if (ok) { fb.className="fb good"; fb.textContent = "✅ 正確！" + t.term; }
   else { fb.className="fb no"; fb.innerHTML = "❌ 正確詞語：" + mesc(t.term) + " 📕 已加入數學錯題簿"; mAddMistake({id:"t_"+id, day:d.date, kind:"數學詞語", q:"寫出數學詞語："+t.definition, type:"fb", ans:[t.term], given, correctText:t.term, ex:t.note||""}); }
+  const rec = firstPut({id: "math_t_" + id, qid: id, subject: "maths", day: d.date, kind: "數學詞語", term: true, order: 1000 + d.mathTerms.indexOf(t), question: "寫出數學詞語：" + t.definition, type: "fb", sel: null, raw: given, given, ok, correctText: t.term, ex: t.note || "", at: nowStr(), retries: []});
+  mApplyLock(rec, "t_" + id, null);
+  renderParentRecord();
 }
 function renderMistakes(){
   const el = document.getElementById("mathMistakeBook");
   const open = mMistakes.filter(m => !m.mastered).length;
   let h = '<div class="taskhead"><h3>📕 數學錯題簿</h3><span class="zh">未掌握 ' + open + ' 題 · 全部 ' + mMistakes.length + ' 題（和科學錯題簿分開）</span>' +
-    '<button class="small bad" id="mClearMk" style="margin-left:auto">🗑 清空數學錯題簿</button></div>';
+    (parentMode ? '<button class="small bad" id="mClearMk" style="margin-left:auto">🗑 清空數學錯題簿</button>' : '<span class="parentonly" style="margin-left:auto">🔒 只有家長可以清空或刪除錯題</span>') + '</div>';
   if (!mMistakes.length) h += '<p class="zh">還沒有錯題。做錯的數學練習和數學詞語會自動出現在這裏。</p>';
   mMistakes.forEach((m, idx) => {
     const body = m.type === "mc" ? '<div class="opts">' + m.opts.map((o,j) => '<label><input type="radio" name="mmk_' + idx + '" value="' + j + '"><span>' + mesc(o) + '</span></label>').join("") + '</div>'
       : '<input type="text" id="mmk_' + idx + '_in" placeholder="再答一次" autocomplete="off">';
     h += '<div class="mk ' + (m.mastered?"mastered":"") + '" id="mmk_' + idx + '">' +
       '<div><span class="tag">' + mesc(m.day.slice(5).replace("-","/")) + '</span><span class="tag">' + mesc(m.kind) + '</span>' + (m.mastered?'<span class="tag" style="background:#bfe3cc">已掌握</span>':"") + '<span class="tag">錯 ' + (m.wrong||1) + ' 次</span></div>' +
-      '<div class="qt">' + mesc(m.q) + '</div><div class="zh" style="font-size:15px">上次答案：' + mesc(m.given) + '</div>' + body +
+      '<div class="qt">' + mesc(m.q) + '</div><div class="zh" style="font-size:15px">第一次答案：' + mesc(m.given) + ' 🔒</div>' +
+      ((m.retries && m.retries.length) ? '<div class="rlist">' + m.retries.map((r, k) => '<div class="ritem ' + (r.ok ? "good" : "no") + '">重做 ' + (k + 1) + "：" + mesc(r.given) + (r.ok ? " ✅" : " ❌") + '</div>').join("") + '</div>' : "") + body +
       '<div style="margin-top:6px;display:flex;gap:8px;flex-wrap:wrap">' +
         '<button class="small" data-mretry="' + idx + '">再檢查 Retry</button>' +
         '<button class="small sec" data-mshow="' + idx + '">看答案</button>' +
         '<button class="small ok" data-mmaster="' + idx + '">' + (m.mastered?"↩ 取消已掌握":"⭐ 已掌握") + '</button>' +
-        '<button class="small sec" data-mdel="' + idx + '">刪除</button>' +
+        (parentMode ? '<button class="small sec" data-mdel="' + idx + '">刪除</button>' : "") +
       '</div><div class="fb" id="mmk_' + idx + '_fb"></div></div>';
   });
   el.innerHTML = h;
-  el.querySelector("#mClearMk").onclick = () => { if (confirm("確定清空數學錯題簿？")) { mMistakes = []; msave("mistakes", mMistakes); renderMistakes(); } };
+  if (el.querySelector("#mClearMk")) el.querySelector("#mClearMk").onclick = () => { if (!parentMode) return; if (confirm("確定清空數學錯題簿？")) { mMistakes = []; msave("mistakes", mMistakes); renderMistakes(); } };
   el.querySelectorAll("[data-mshow]").forEach(b => b.onclick = () => { const m = mMistakes[+b.dataset.mshow]; const f = document.getElementById("mmk_" + b.dataset.mshow + "_fb"); f.className="fb"; f.innerHTML = "答案：" + mesc(m.correctText) + " " + mesc(m.ex||""); });
   el.querySelectorAll("[data-mmaster]").forEach(b => b.onclick = () => { const m = mMistakes[+b.dataset.mmaster]; m.mastered = !m.mastered; msave("mistakes", mMistakes); renderMistakes(); });
-  el.querySelectorAll("[data-mdel]").forEach(b => b.onclick = () => { mMistakes.splice(+b.dataset.mdel, 1); msave("mistakes", mMistakes); renderMistakes(); });
+  el.querySelectorAll("[data-mdel]").forEach(b => b.onclick = () => { if (!parentMode) return; mMistakes.splice(+b.dataset.mdel, 1); msave("mistakes", mMistakes); renderMistakes(); });
   el.querySelectorAll("[data-mretry]").forEach(b => b.onclick = () => {
     const idx = +b.dataset.mretry, m = mMistakes[idx], f = document.getElementById("mmk_" + idx + "_fb");
     let given, ok;
@@ -1237,16 +1394,62 @@ function renderMistakes(){
       else ok = m.ans.some(a => mnorm(a) === mnorm(given) || (a.includes("、") && mlistEq(a, given)));
     }
     if (ok) { f.className = "fb good"; f.innerHTML = "✅ 答對了！可以按「已掌握」。"; }
-    else { f.className = "fb no"; f.innerHTML = "❌ 還未對。正確答案：" + mesc(m.correctText); m.wrong = (m.wrong||1) + 1; m.given = m.type==="mc" ? m.opts[+given] : given; msave("mistakes", mMistakes); }
+    else { f.className = "fb no"; f.innerHTML = "❌ 還未對。正確答案：" + mesc(m.correctText); m.wrong = (m.wrong||1) + 1; m.retries = (m.retries || []).concat([{given: m.type==="mc" ? m.opts[+given] : given, ok, at: nowStr()}]); msave("mistakes", mMistakes); }
+    if (ok) { m.retries = (m.retries || []).concat([{given: m.type==="mc" ? m.opts[+given] : given, ok, at: nowStr()}]); msave("mistakes", mMistakes); }
+    renderMistakes();
   });
 }
+/* Math */
+function mApplyLock(rec, prefix, mcOpts){
+  const fbEl = document.getElementById(prefix + "_fb"); if (!fbEl) return;
+  const box = fbEl.closest(".q");
+  if (rec.sel !== null && rec.sel !== undefined) lockInputs(box, "p_" + rec.qid, null, rec.sel);
+  else { const inp = document.getElementById(prefix + "_in"); if (inp) { inp.value = rec.raw; inp.readOnly = true; inp.classList.add("locked"); } }
+  const btn = box ? box.querySelector("[data-mcheck], [data-mterm]") : null;
+  if (btn) { btn.disabled = true; btn.textContent = "🔒 已鎖定"; }
+  const lock = ' <span class="locktag">🔒 第一次答案已鎖定</span>';
+  if (rec.ok) { fbEl.className = "fb good"; fbEl.innerHTML = "✅ 正確！ 第一次答案：" + mesc(rec.given) + (rec.term ? "" : " <span class='expl'>" + mesc(rec.ex || "") + "</span>") + lock; }
+  else { fbEl.className = "fb no"; fbEl.innerHTML = "❌ 第一次答錯。第一次答案：" + mesc(rec.given) + "<br>正確答案：" + mesc(rec.correctText) + " <span class='expl'>" + mesc(rec.ex || "") + "</span><br><span class='expl'>已加入數學錯題簿 📕</span>" + lock; }
+  if (!rec.ok) {
+    const rp = "mrt_" + prefix;
+    const rb = ensureRetry(fbEl, rp + "_retry", retryHTML(rec, rp, mcOpts, "🔁 另外重做（不會改變上面的第一次答案）"));
+    rb.querySelector("[data-fretry]").onclick = () => mRetry(rec.id, rp, rb);
+    rb.querySelector(".rlist").innerHTML = retryListHTML(rec, true);
+    const b = rb.querySelector("[data-fretry]"); b.textContent = "再檢查 Retry";
+    const inp = rb.querySelector("input[type=text]"); if (inp) inp.placeholder = "在這裏重做";
+  }
+}
+function mRetry(id, rp, rb){
+  const rec = firstGet(id); if (!rec) return;
+  let given = "", ok = false, text = "";
+  if (rec.sel !== null && rec.sel !== undefined) {
+    const s = rb.querySelector('input[name="' + rp + '_r"]:checked'); if (!s) { alert("請先選擇。"); return; }
+    given = s.value; text = rec.opts[+s.value]; ok = +s.value === rec.a;
+  } else {
+    const inp = rb.querySelector("#" + rp + "_rin"); given = inp ? inp.value : "";
+    if (!mnorm(given)) { alert("請先輸入。"); return; }
+    text = given;
+    if (rec.term) ok = mTermOk({ term: rec.correctText }, given);
+    else ok = (rec.ans || []).some(a => mnorm(a) === mnorm(given) || (a.includes("、") && mlistEq(a, given)));
+    if (inp) inp.value = "";
+  }
+  const nr = firstRetry(id, { given: text, ok, at: nowStr() });
+  rb.querySelector(".rlist").innerHTML = retryListHTML(nr, true);
+}
+function mRestoreDay(d){
+  const all = firstAll();
+  d.practice.forEach(q => { const id = "math_" + q.id; if (all[id]) mApplyLock(all[id], "p_" + q.id, q.type === "mc" ? q.opts : null); });
+  d.mathTerms.forEach(t => { const id = "math_t_" + t.id; if (all[id]) mApplyLock(all[id], "t_" + t.id, null); });
+  updateScore(document.getElementById("mathDayContent"));
+}
+
 let shown = false;
 function show(){ renderDays(); renderDay(); renderMistakes(); shown = true; }
 return { show, data: MDATA };
 })();
 
 /* ===================== INIT ===================== */
-setupParent(); renderSubjects(); renderAreas(); applyChrome();
+setupParent(); renderSubjects(); renderAreas(); applyChrome(); renderParentRecord();
 </script>
 </body>
 </html>
