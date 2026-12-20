@@ -109,8 +109,8 @@ button, a, label, input{-webkit-tap-highlight-color:rgba(47,111,214,.18);touch-a
 </head>
 <body>
 <header>
-  <h1 id="hdrTitle">🔬🧮 Jamie 每日溫習 · 科學 Science ＋ 數學 Mathematics <span style="font-size:18px;font-weight:400">2026年12月20日 – 31日</span></h1>
-  <p id="hdrSub">培僑書院 P4 · 四年級中期評估科學：2027年1月8日（五）10:05–11:20，30分鐘，英文作答 · 範圍：4A Unit 1–2<br>四年級中期評估數學：2027年1月12日（二）08:30–09:45 · 範圍：四上 A、B 兩冊 90% ＋ 已有知識 10%</p>
+  <h1 id="hdrTitle">📚 Jamie 每日溫習 · 全科（科學／數學／英文／中文） <span style="font-size:18px;font-weight:400">2026年12月20日 – 31日</span></h1>
+  <p id="hdrSub">培僑書院 P4 · 中期評估：人文1/6 · 中文聆聽1/6、閱讀1/7、寫作1/8 · 科學1/8 · 英文閱讀+寫作1/11 · 數學+英文聆聽默寫1/12<br>科學：2027年1月8日（五）10:05–11:20，30分鐘，英文作答 · 範圍：4A Unit 1–2<br>四年級中期評估數學：2027年1月12日（二）08:30–09:45 · 範圍：四上 A、B 兩冊 90% ＋ 已有知識 10%</p>
 </header>
 <div class="wrap">
 
@@ -143,13 +143,38 @@ button, a, label, input{-webkit-tap-highlight-color:rgba(47,111,214,.18);touch-a
       <b>🧮 數學 Mathematics · 選擇日期 Choose a day</b>
       <div class="days" id="mathDays"></div>
     </div>
+    <div class="card" id="mathVideoCard" style="display:none"></div>
     <div id="mathDayContent"></div>
     <div class="card" id="mathMistakeBook"></div>
   </div>
 
+  <div id="englishArea" style="display:none">
+    <div class="card">
+      <b>📘 English · Choose a day</b>
+      <div class="days" id="engDays"></div>
+      <div style="margin-top:10px" class="progress-big"><i id="engOverallBar"></i></div>
+      <div style="font-size:14px;color:var(--muted);margin-top:4px" id="engOverallTxt"></div>
+    </div>
+    <div id="engDayContent"></div>
+    <div class="card" id="engMistakeBook"></div>
+    <div class="card parentrec" id="engParentRecord" style="display:none"></div>
+  </div>
+
+  <div id="chineseArea" style="display:none">
+    <div class="card">
+      <b>🀄 中文 · 選擇日期</b>
+      <div class="days" id="chiDays"></div>
+      <div style="margin-top:10px" class="progress-big"><i id="chiOverallBar"></i></div>
+      <div style="font-size:14px;color:var(--muted);margin-top:4px" id="chiOverallTxt"></div>
+    </div>
+    <div id="chiDayContent"></div>
+    <div class="card" id="chiMistakeBook"></div>
+    <div class="card parentrec" id="chiParentRecord" style="display:none"></div>
+  </div>
+
   <div id="placeholderArea" style="display:none"></div>
 
-  <div class="foot" id="footNote">科學：按 4A 課本、作業、活動冊、試題庫、溫習簡報和每週溫習核對（範圍：4A Unit 1–2）。數學：按四上試前溫習冊、階段評估、鞏固工作紙、習作簿和期中評估範圍整理（範圍：四上 A、B）。科學和數學的進度、錯題簿分開儲存。 · 進度、錯題簿都自動儲存在這部裝置的瀏覽器（localStorage）。請一直用同一個瀏覽器、在同一個位置開啟這個檔案。 · Progress is saved on this device.</div>
+  <div class="foot" id="footNote">全科鎖定版（未發佈前供家長預覽）。科學：按 4A 課本、作業、活動冊、試題庫、溫習簡報和每週溫習核對（範圍：4A Unit 1–2）。數學：按四上試前溫習冊、階段評估、鞏固工作紙、習作簿和期中評估範圍整理（範圍：四上 A、B）。科學和數學的進度、錯題簿分開儲存。 · 進度、錯題簿都自動儲存在這部裝置的瀏覽器（localStorage）。請一直用同一個瀏覽器、在同一個位置開啟這個檔案。 · Progress is saved on this device.</div>
 </div>
 
 <script>
@@ -170,6 +195,15 @@ const ETV = {
   protect: {t:"受保護生物", u:"https://emm.edcity.hk/media/0_kbabng5e"},
   save:    {t:"Operation Save Wildlife Episode 1 (English subtitles)", u:"https://emm.edcity.hk/media/Operation%20Save%20Wildlife%20(Episode%201)%20(English%20subtitles%20available)/0_vfo9bfww"},
   endanger:{t:"Endangered Species (English subtitles)", u:"https://emm.edcity.hk/media/Endangered+Species+%28English+subtitles+available%29/0_uqy732f4"}
+,
+  bbc_earth_article:{t:"BBC Bitesize: What is the Earth? (with video)", u:"https://www.bbc.co.uk/bitesize/articles/zppmqfr"},
+  bbc_earth_topic:{t:"BBC Bitesize: Earth and space", u:"https://www.bbc.co.uk/bitesize/topics/zkbbkqt"},
+  bbc_seasons_yt:{t:"BBC Earth: Planet Earth Through The Seasons", u:"https://www.youtube.com/watch?v=tVQ5H4RNirk"},
+  bbc_rainforest_yt:{t:"BBC Studios: Rainforest Animals and Plant Life", u:"https://www.youtube.com/watch?v=3xN7bPTz7gw"},
+  bbc_climate_yt:{t:"BBC What’s New: Why does 1.5°C matter?", u:"https://www.youtube.com/watch?v=5rFmYRXWVio"},
+  bbc_foodchain_yt:{t:"BBC Earth: The Ocean Food Chain", u:"https://www.youtube.com/watch?v=-LQCqTVjQAU"},
+  natgeo_plant:{t:"Nat Geo Kids: Life cycle of a plant", u:"https://www.natgeokids.com/uk/discover/science/nature/the-life-cycle-of-flowering-plants/"},
+  bbc_sustain:{t:"BBC Bitesize: Resources and sustainability", u:"https://www.bbc.co.uk/bitesize/articles/z2c6m39"}
 };
 
 const mc = (q, zh, opts, a, ex) => ({type:"mc", q, zh, opts, a, ex});
@@ -179,7 +213,7 @@ const fb = (q, zh, ans, ex) => ({type:"fb", q, zh, ans, ex});
 const DAYS = [
 /* ======================= 12-20 ======================= */
 { d:"12-20", wd:"日 Sun", unit:"Unit 1 · Chapter 1", title:"Structure of the Earth and the Story of Rocks", zh:"地球的結構和岩石的故事",
-  videos:["earth"],
+  videos:["earth", "bbc_earth_article", "bbc_earth_topic"],
   keys:[
    ["📖 Textbook pp. 2–8 · Workbook pp. 1–2 · Activity Booklet pp. 2–4","課本第 2–8 頁 · 作業第 1–2 頁 · 活動冊第 2–4 頁"],
    ["The Earth has three layers: the crust, the mantle and the core.","地球有三層：地殼、地幔和地核。"],
@@ -226,7 +260,7 @@ const DAYS = [
 },
 /* ======================= 12-21 ======================= */
 { d:"12-21", wd:"一 Mon", unit:"Unit 1 · Chapter 1", title:"Secrets of Soil and Soil Investigations", zh:"土壤的秘密和土壤探究",
-  videos:["earth"],
+  videos:["earth", "bbc_earth_article"],
   keys:[
    ["📖 Textbook pp. 9–11 · Workbook pp. 1–2 · Activity Booklet pp. 5–10","課本第 9–11 頁 · 作業第 1–2 頁 · 活動冊第 5–10 頁"],
    ["Soil is formed when rocks break down (rocks break into pieces after many years of exposure to wind and rain).","岩石經過多年風吹雨打後破碎，形成土壤。"],
@@ -272,7 +306,7 @@ const DAYS = [
 },
 /* ======================= 12-22 ======================= */
 { d:"12-22", wd:"二 Tue", unit:"Unit 1 · Chapter 2", title:"Rotation, Day and Night, and Changes in Shadows", zh:"自轉、晝夜和影子的變化",
-  videos:["rotate","earth"],
+  videos:["rotate","earth", "bbc_earth_topic", "bbc_seasons_yt"],
   keys:[
    ["📖 Textbook pp. 12–13 · Workbook pp. 3–4 · Activity Booklet pp. 11–12 · Weekly Review","課本第 12–13 頁 · 作業第 3–4 頁 · 活動冊第 11–12 頁 · 每週溫習"],
    ["The Earth rotates on its axis, which is an imaginary line passing through the North Pole and the South Pole, every day.","地球每天繞地軸自轉；地軸是一條穿過北極和南極的假想線。"],
@@ -317,7 +351,7 @@ const DAYS = [
 },
 /* ======================= 12-23 ======================= */
 { d:"12-23", wd:"三 Wed", unit:"Unit 1 · Chapter 2", title:"Revolution and the Changes of Seasons", zh:"公轉和四季的變化",
-  videos:["season","four","rotate"],
+  videos:["season","four","rotate", "bbc_seasons_yt"],
   keys:[
    ["📖 Textbook pp. 14–16 · Workbook pp. 3–4 · Weekly Review","課本第 14–16 頁 · 作業第 3–4 頁 · 每週溫習"],
    ["Besides rotation, the Earth also moves around the Sun. This is called revolution.","除了自轉，地球還繞太陽運行，這叫公轉。"],
@@ -360,7 +394,7 @@ const DAYS = [
 },
 /* ======================= 12-24 ======================= */
 { d:"12-24", wd:"四 Thu", unit:"Unit 1 · Chapter 3", title:"Weather and Climate", zh:"天氣和氣候",
-  videos:["weather","severe"],
+  videos:["weather","severe", "bbc_climate_yt"],
   keys:[
    ["📖 Textbook pp. 17–19 · Workbook pp. 5–6 · Activity Booklet p. 14 · Weekly Review","課本第 17–19 頁 · 作業第 5–6 頁 · 活動冊第 14 頁 · 每週溫習"],
    ["The combined conditions of the atmosphere in a place over a short period of time is called weather.","一個地方在短時間內大氣的綜合狀況叫天氣。"],
@@ -404,7 +438,7 @@ const DAYS = [
 },
 /* ======================= 12-25 ======================= */
 { d:"12-25", wd:"五 Fri", unit:"Unit 1 · Chapter 3", title:"Very Hot Weather and Scientific Evidence of Rising Temperature", zh:"酷熱天氣和氣溫上升的科學證據",
-  videos:["severe","cloudy","weather"],
+  videos:["severe","cloudy","weather", "bbc_climate_yt"],
   keys:[
    ["📖 Textbook pp. 18–21 · Workbook pp. 5–6 · Activity Booklet p. 15","課本第 18–21 頁 · 作業第 5–6 頁 · 活動冊第 15 頁"],
    ["Four-city review 四城溫習：Compare the temperature, rainfall and relative humidity in Hong Kong, Beijing, Singapore and Canberra. 比較香港、北京、新加坡和坎培拉的溫度、雨量和相對濕度。"],
@@ -445,7 +479,7 @@ const DAYS = [
 },
 /* ======================= 12-26 ======================= */
 { d:"12-26", wd:"六 Sat", unit:"Unit 1 · Chapter 3", title:"Global Warming, Greenhouse Gases and Carbon Footprints", zh:"全球暖化、溫室氣體和碳足印",
-  videos:["carbon","severe"],
+  videos:["carbon","severe", "bbc_sustain", "bbc_climate_yt"],
   keys:[
    ["📖 Textbook pp. 20–24 · Workbook pp. 5–6 · Weekly Review","課本第 20–24 頁 · 作業第 5–6 頁 · 每週溫習"],
    ["Global warming happens because humans use fuels, such as coal and oil, excessively, releasing too many greenhouse gases.","人類過度使用煤和石油等燃料，釋放太多溫室氣體，造成全球暖化。"],
@@ -487,7 +521,7 @@ const DAYS = [
 },
 /* ======================= 12-27 ======================= */
 { d:"12-27", wd:"日 Sun", unit:"Unit 1 · Chapter 3", title:"Melting Sea Ice and Land Ice, and Sea Levels", zh:"海冰和陸地冰融化與海平面",
-  videos:["carbon","cloudy"],
+  videos:["carbon","cloudy", "bbc_sustain"],
   keys:[
    ["📖 Textbook pp. 20–21, 24 · Activity Booklet pp. 16–19 · Workbook Revision p. 18 · Weekly Review","課本第 20–21、24 頁 · 活動冊第 16–19 頁 · 作業溫習第 18 頁 · 每週溫習"],
    ["The North Pole and the South Pole are covered with snow and ice all year round. There is snow and ice in the oceans (sea ice) and on the land (land ice).","北極和南極全年被冰雪覆蓋。海洋上有海冰，陸地上有陸地冰。"],
@@ -531,7 +565,7 @@ const DAYS = [
 },
 /* ======================= 12-28 ======================= */
 { d:"12-28", wd:"一 Mon", unit:"Unit 2 · Chapter 4", title:"Natural Environments and Animals in Cold Places", zh:"自然環境和寒冷地方的動物",
-  videos:["living","polar","animal"],
+  videos:["living","polar","animal", "bbc_foodchain_yt", "bbc_rainforest_yt"],
   keys:[
    ["📖 Textbook pp. 26–31 · Workbook pp. 7–8 · Revision p. 18","課本第 26–31 頁 · 作業第 7–8 頁 · 溫習第 18 頁"],
    ["There are different natural environments and climates on the Earth, nurturing different kinds of animals and plants.","地球上有不同的自然環境和氣候，孕育不同種類的動植物。"],
@@ -574,7 +608,7 @@ const DAYS = [
 },
 /* ======================= 12-29 ======================= */
 { d:"12-29", wd:"二 Tue", unit:"Unit 2 · Chapter 4", title:"Animals in Hot and Dry Environments", zh:"炎熱乾燥環境中的動物",
-  videos:["animal","living"],
+  videos:["animal","living", "bbc_foodchain_yt"],
   keys:[
    ["📖 Textbook pp. 32–33 · Workbook pp. 7–8 · Revision p. 18","課本第 32–33 頁 · 作業第 7–8 頁 · 溫習第 18 頁"],
    ["Animals living in a hot and dry environment face challenges such as high temperature and lack of water.","住在炎熱乾燥環境的動物面對高溫和缺水等挑戰。"],
@@ -615,7 +649,7 @@ const DAYS = [
 },
 /* ======================= 12-30 ======================= */
 { d:"12-30", wd:"三 Wed", unit:"Unit 2 · Chapter 4", title:"Plant Adaptations, Migration and Wetlands in Hong Kong", zh:"植物的適應、遷徙和香港的濕地",
-  videos:["plant","living"],
+  videos:["plant","living", "natgeo_plant", "bbc_rainforest_yt"],
   keys:[
    ["📖 Textbook pp. 34–38 · Workbook pp. 7–8","課本第 34–38 頁 · 作業第 7–8 頁"],
    ["Grasses in temperate grasslands have long and narrow leaves to reduce water loss, and wide spreading roots to absorb more water.","溫帶草原的草有長而窄的葉以減少水分流失，並有向四周伸展的根以吸收更多水分。"],
@@ -658,7 +692,7 @@ const DAYS = [
 },
 /* ======================= 12-31 ======================= */
 { d:"12-31", wd:"四 Thu", unit:"Unit 2 · Chapter 5", title:"Food Chains, Competition and the Balance of Nature", zh:"食物鏈、競爭和大自然的平衡",
-  videos:["protect","save","endanger"],
+  videos:["protect","save","endanger", "bbc_rainforest_yt", "bbc_sustain"],
   keys:[
    ["📖 Textbook pp. 39–47 · Workbook pp. 9–10 · Activity Booklet pp. 20–22 · Revision pp. 18–21","課本第 39–47 頁 · 作業第 9–10 頁 · 活動冊第 20–22 頁 · 溫習第 18–21 頁"],
    ["There are feeding relationships between living things, forming 'food chains'. A food chain shows the feeding relationships between animals and plants.","生物之間有捕食關係，形成「食物鏈」。食物鏈顯示動植物之間的捕食關係。"],
@@ -709,9 +743,9 @@ const DAYS = [
 
 const SUBJECTS = [
  {id:"science", name:"科學 Science", ph:false},
- {id:"chinese", name:"中文", ph:true},
+ {id:"chinese", name:"中文", ph:false},
  {id:"maths", name:"數學 Mathematics", ph:false},
- {id:"english", name:"英文", ph:true},
+ {id:"english", name:"英文 English", ph:false},
  {id:"hum", name:"人文", ph:true}
 ];
 const TASKS = [
@@ -734,6 +768,15 @@ const ETV_EN = {
   animal: "Survival of the Fittest: Animals",
   polar: "Polar Exploration",
   protect: "Protected Wildlife"
+,
+  bbc_earth_article: "BBC Bitesize: What is the Earth? (with video)",
+  bbc_earth_topic: "BBC Bitesize: Earth and space",
+  bbc_seasons_yt: "BBC Earth: Planet Earth Through The Seasons",
+  bbc_rainforest_yt: "BBC Studios: Rainforest Animals and Plant Life",
+  bbc_climate_yt: "BBC What’s New: Why does 1.5°C matter?",
+  bbc_foodchain_yt: "BBC Earth: The Ocean Food Chain",
+  natgeo_plant: "Nat Geo Kids: Life cycle of a plant",
+  bbc_sustain: "BBC Bitesize: Resources and sustainability"
 };
 const ETV_DAY_TOPIC = { cloudy: true }; /* 風雲變色: meaning unclear, use the day's English topic */
 const PARENT_PIN = "2468";
@@ -980,11 +1023,15 @@ function renderDays(){
 function renderAreas(){
   const sci = document.getElementById("scienceArea"), ph = document.getElementById("placeholderArea");
   const ma = document.getElementById("mathArea");
-  ma.style.display = "none";
-  if (curSub === "science") { sci.style.display = ""; ph.style.display = "none"; renderDays(); renderDay(); renderMistakes(); }
-  else if (curSub === "maths") { sci.style.display = "none"; ph.style.display = "none"; ma.style.display = ""; MathApp.show(); }
+  const ea = document.getElementById("englishArea");
+  const ca = document.getElementById("chineseArea");
+  ma.style.display = "none"; ea.style.display = "none"; ca.style.display = "none"; sci.style.display = "none"; ph.style.display = "none";
+  if (curSub === "science") { sci.style.display = ""; renderDays(); renderDay(); renderMistakes(); }
+  else if (curSub === "maths") { ma.style.display = ""; MathApp.show(); try { MathVideos.show(); } catch (e) {} }
+  else if (curSub === "english") { ea.style.display = ""; EngApp.show(); }
+  else if (curSub === "chinese") { ca.style.display = ""; ChiApp.show(); }
   else {
-    sci.style.display = "none"; ph.style.display = "";
+    ph.style.display = "";
     const s = SUBJECTS.find(x => x.id === curSub);
     ph.innerHTML = '<div class="card placeholder"><h2>' + s.name + ' · 每日溫習（12月20日 – 31日）</h2>' +
       '<p style="font-size:24px">⏳ 等待老師資料<br><span style="font-size:18px">Waiting for teacher materials</span></p>' +
@@ -1450,6 +1497,504 @@ return { show, data: MDATA };
 
 /* ===================== INIT ===================== */
 setupParent(); renderSubjects(); renderAreas(); applyChrome(); renderParentRecord();
+
+
+
+/* ===== MATH VIDEO LINKS ===== */
+const MATH_VIDEOS = [{"t": "BBC Bitesize: Multiplying and dividing", "u": "https://www.bbc.co.uk/bitesize/topics/zn7gnk7"}, {"t": "BBC Bitesize: Problem solving", "u": "https://www.bbc.co.uk/bitesize/topics/z69k7ty"}, {"t": "BBC Bitesize: KS2 Maths hub", "u": "https://www.bbc.co.uk/bitesize/subjects/z826n39"}, {"t": "CBeebies: Numberblocks", "u": "https://www.bbc.co.uk/cbeebies/shows/numberblocks"}, {"t": "CBeebies: Numberblocks Four Times Table Song", "u": "https://www.youtube.com/watch?v=TXoKhcB9a1o"}];
+const MathVideos = {
+  show(){
+    const el = document.getElementById('mathVideoCard'); if (!el) return;
+    el.style.display = '';
+    el.innerHTML = '<b>▶ Math videos / 數學短片</b><p style="font-size:15px;color:var(--muted)">Open in a new tab. BBC Bitesize / CBeebies Numberblocks.</p><div class="videos">' +
+      MATH_VIDEOS.map(v => '<a href="'+v.u+'" target="_blank" rel="noopener">'+esc(v.t)+'</a>').join('') + '</div>';
+  }
+};
+
+/* ===================== ENGLISH APP ===================== */
+const ENG_DATA = {"meta": {"subject": "English", "student": "Jamie Kwong", "school": "Pui Kiu College", "grade": "P4 / 4B", "range": "2026-12-20 to 2026-12-31", "exam": {"reading": "2027-01-11 08:30–09:45 (60 min)", "writing": "2027-01-11 10:05–11:20 (60 min)", "listeningSpelling": "2027-01-12 10:05–11:20 (60 min)", "scope": "Module 1 and Module 2", "source": "各位家長︰.pdf Appendix"}, "words40": {"m1": ["affect", "barefoot", "butterfly", "canopy", "dense", "edible", "emergent", "equator", "extinct", "faraway", "ferocious", "fragrant", "handcrafted", "hedgehog", "indigenous", "insect", "isolated", "method", "rattlesnake", "reptile", "riverbed", "rotten", "species", "stifling", "sustain", "threaten", "underground", "waterproof"], "m2": ["atmosphere", "climate change", "drought", "effective", "extreme", "global warming", "hurricane", "install", "mudslide", "recycle", "renewable", "reusable"]}, "videos": [], "videoNote": "No verified public video URLs found in the English folder materials.", "questionStats": {"totalPractice": 71, "fromBooksOrLists": 56, "fromExamNotice": 8, "writtenFromUnit": 7, "wordDictationSlots": 134, "sentenceDictationSlots": 24}, "storagePrefix": "jamieEng2026_", "parentPin": "2468"}, "days": [{"date": "2026-12-20", "label": "20 Dec · Sun", "focus": "Module 1 rainforest · spelling set A · articles & SVA", "split": {"review": 10, "practice": 18, "wordDictation": 12, "sentenceDictation": 10, "mistakeReview": 10}, "review": ["Module 1 theme: The Rainforest — layers: emergent, canopy, understory, forest floor.", "MYA Writing is Module 1 descriptive writing (≥100 words): senses, adjectives, simile + metaphor, simple present.", "Exam spelling: 20 words from the school’s 40-word list (M1 + M2). Today start Module 1 words 1–10.", "Grammar focus today: articles (a / an / the) and subject–verb agreement in simple present."], "parentZh": ["今日重點：雨林主題、M1 默寫詞 1–10、冠詞與主謂一致。寫作卷是 Module 1 描寫文（不少於 100 字）。"], "practice": [{"type": "mc", "prompt": "Choose the correct article: ___ umbrella is useful in the rainforest.", "options": ["A", "An", "The (only)", "No article"], "answer": 1, "explain": "Use an before a vowel sound: an umbrella.", "source": "written from the unit"}, {"type": "mc", "prompt": "Many insects ___ on the forest floor.", "options": ["lives", "live", "is live", "living"], "answer": 1, "explain": "Plural subject → live (no -s). SGB SVA note.", "source": "from SGB / WJ Spelling and Grammar Notes"}, {"type": "mc", "prompt": "The cheetah ___ the fastest land animal.", "options": ["are", "am", "is", "be"], "answer": 2, "explain": "Singular subject → is.", "source": "from SGB / WJ Spelling and Grammar Notes"}, {"type": "fb", "prompt": "Fill in: There ___ many different animal and plant species in the rainforest. (is/are)", "answers": ["are"], "explain": "There are + plural.", "source": "from SGB / WJ Spelling and Grammar Notes"}, {"type": "tf", "prompt": "In simple present, he/she/it usually adds -s/-es to the verb.", "answer": true, "explain": "e.g. It runs…", "source": "from SGB"}, {"type": "mc", "prompt": "Which word means the top layer of tall trees in a rainforest?", "options": ["riverbed", "canopy", "hedgehog", "rotten"], "answer": 1, "explain": "canopy is on the MYA list and LAB theme.", "source": "from MYA list / LAB"}], "wordDictation": ["affect", "barefoot", "butterfly", "canopy", "dense", "edible", "emergent", "equator", "extinct", "faraway"], "sentenceDictation": [{"text": "The dense canopy blocks the sunlight on the forest floor.", "source": "written from the unit"}, {"text": "Indigenous people live near the riverbed in the rainforest.", "source": "written from the unit"}], "videos": [{"t": "BBC Studios: Rainforest Animals and Plant Life", "u": "https://www.youtube.com/watch?v=3xN7bPTz7gw"}]}, {"date": "2026-12-21", "label": "21 Dec · Mon", "focus": "Sensory details · similes · spelling set B", "split": {"review": 10, "practice": 18, "wordDictation": 12, "sentenceDictation": 10, "mistakeReview": 10}, "review": ["Descriptive writing uses the five senses: sight, hearing, smell, touch, taste.", "Simile: compare using like or as (e.g. like a chorus of lions).", "Metaphor: say something is something else (not using like/as).", "Sample idea from Writing Journal: Up the Amazon River — murky water, howler monkeys, fragrant flowers, passionfruit."], "parentZh": ["今日：五感描寫與明喻（simile）。可對照 Writing Journal《Up the Amazon River》樣本。"], "practice": [{"type": "mc", "prompt": "“The roar of howler monkeys is like a chorus of lions.” This is a…", "options": ["metaphor", "simile", "article", "conjunction"], "answer": 1, "explain": "like/as → simile. From WJ mini-lesson sample.", "source": "from WJ Mini-Lesson 1 sample"}, {"type": "mc", "prompt": "Which sense is mainly used in: “the earthy scent of damp soil”?", "options": ["sight", "hearing", "smell", "taste"], "answer": 2, "explain": "scent = smell.", "source": "from WJ Mini-Lesson 1 sample"}, {"type": "mc", "prompt": "“Their playful jumps are like acrobats leaping through hoops.” Device?", "options": ["simile", "metaphor", "SVA", "CUPS"], "answer": 0, "explain": "like → simile.", "source": "from WJ Mini-Lesson 1 sample"}, {"type": "fb", "prompt": "Complete the simile: The juicy passionfruit is ___ a burst of sunshine. (like/as)", "answers": ["like"], "explain": "like a burst of sunshine — WJ sample.", "source": "from WJ Mini-Lesson 1 sample"}, {"type": "tf", "prompt": "Descriptive writing for MYA should be at least 100 words.", "answer": true, "explain": "Exam notice: Descriptive Writing Module 1, at least 100 words.", "source": "exam notice"}, {"type": "mc", "prompt": "Which adjective best fits a strong, scary animal on the MYA list?", "options": ["fragrant", "ferocious", "edible", "handcrafted"], "answer": 1, "explain": "ferocious = fierce.", "source": "from MYA list"}], "wordDictation": ["ferocious", "fragrant", "handcrafted", "hedgehog", "indigenous", "insect", "isolated", "method", "rattlesnake", "reptile"], "sentenceDictation": [{"text": "A ferocious rattlesnake may threaten small animals.", "source": "written from the unit"}, {"text": "Fragrant flowers grow in the emergent layer.", "source": "written from the unit"}], "videos": [{"t": "BBC Studios: Rainforest Animals and Plant Life", "u": "https://www.youtube.com/watch?v=3xN7bPTz7gw"}]}, {"date": "2026-12-22", "label": "22 Dec · Tue", "focus": "Present tenses · spelling set C · rainforest sentences", "split": {"review": 10, "practice": 18, "wordDictation": 12, "sentenceDictation": 10, "mistakeReview": 10}, "review": ["Simple present: facts and habits (The jaguar hunts at night).", "Present continuous: happening now (I am observing insects).", "Descriptive rainforest writing usually uses simple present for facts.", "Finish Module 1 MYA words 21–28 today."], "parentZh": ["今日：一般現在式 vs 現在進行式；完成 M1 28 個默寫詞。"], "practice": [{"type": "mc", "prompt": "Choose the better tense for a rainforest fact: “Poison dart frogs ___ in damp leaves.”", "options": ["are living", "live", "is live", "living"], "answer": 1, "explain": "Facts → simple present: live.", "source": "written from the unit / WJ checklist"}, {"type": "mc", "prompt": "Right now: “I ___ many types of insects on the forest floor.”", "options": ["observe", "am observing", "observes", "observed"], "answer": 1, "explain": "Now → present continuous. WJ SVA examples use am observing.", "source": "from WJ Spelling and Grammar Notes"}, {"type": "fb", "prompt": "She ___ English at school every day. (study)", "answers": ["studies"], "explain": "he/she/it + -ies for study.", "source": "from SGB grammar review"}, {"type": "tf", "prompt": "Present continuous is formed with am/is/are + verb-ing.", "answer": true, "explain": "SGB / grammar review table.", "source": "from SGB"}, {"type": "mc", "prompt": "Which MYA word means “able to be eaten”?", "options": ["extinct", "edible", "isolated", "stifling"], "answer": 1, "explain": "edible.", "source": "from MYA list"}, {"type": "mc", "prompt": "Which MYA word means “no longer living as a species”?", "options": ["emergent", "extinct", "equator", "affect"], "answer": 1, "explain": "extinct.", "source": "from MYA list"}], "wordDictation": ["riverbed", "rotten", "species", "stifling", "sustain", "threaten", "underground", "waterproof"], "sentenceDictation": [{"text": "Waterproof boots keep our feet dry when we walk barefoot no more.", "source": "written from the unit"}, {"text": "The dense canopy blocks the sunlight on the forest floor.", "source": "written from the unit"}], "videos": [{"t": "Nat Geo Kids: 10 amazing Amazon facts", "u": "https://www.natgeokids.com/uk/discover/geography/physical-geography/amazon-facts/"}]}, {"date": "2026-12-23", "label": "23 Dec · Wed (Christmas celebration half-day)", "focus": "CUPS editing · error codes · mixed M1 spelling", "split": {"review": 8, "practice": 16, "wordDictation": 12, "sentenceDictation": 10, "mistakeReview": 14}, "review": ["Half-day Christmas celebration at school — keep English to about 60 minutes at home if possible.", "CUPS editing: Capitalization, Understanding (sense/word choice), Punctuation, Spelling & spaces.", "Writing error codes: SP, C/L, SVA, P/S, VT, WW, ∧, ¶, ○, /.", "Mixed review of all 28 Module 1 MYA words."], "parentZh": ["今日學校聖誕慶祝半天。家中温習：CUPS 改錯符號 + M1 默寫混合。"], "practice": [{"type": "mc", "prompt": "Error code SVA means…", "options": ["spelling error", "subject–verb agreement", "start a new paragraph", "wrong word"], "answer": 1, "explain": "Writing Error Codes table in WJ.", "source": "from WJ Writing Error Codes"}, {"type": "mc", "prompt": "Error code SP means…", "options": ["plural/singular", "subject–verb agreement", "spelling error", "punctuation"], "answer": 2, "explain": "SP = spelling.", "source": "from WJ Writing Error Codes"}, {"type": "mc", "prompt": "CUPS letter C stands for…", "options": ["Conjunction", "Capitalization", "Canopy", "Compare"], "answer": 1, "explain": "CUPS editing checklist.", "source": "from WJ Editing Checklist"}, {"type": "fb", "prompt": "Fix SVA: Many insects lives on the forest floor. → Many insects ___ on the forest floor.", "answers": ["live"], "explain": "Plural → live.", "source": "from WJ Spelling and Grammar Notes"}, {"type": "tf", "prompt": "For spelling mistakes in the Writing Journal, students copy the spelling 3 times on the correction page.", "answer": true, "explain": "WJ corrections note.", "source": "from WJ Editing Checklist"}, {"type": "mc", "prompt": "Which word is spelled correctly for the MYA list?", "options": ["indigenos", "indigenous", "indigenus", "indiginous"], "answer": 1, "explain": "indigenous.", "source": "from MYA list"}], "wordDictation": ["canopy", "indigenous", "ferocious", "stifling", "waterproof", "emergent", "species", "threaten", "fragrant", "equator"], "sentenceDictation": [{"text": "Indigenous people live near the riverbed in the rainforest.", "source": "written from the unit"}, {"text": "A ferocious rattlesnake may threaten small animals.", "source": "written from the unit"}], "videos": [{"t": "BBC Bitesize: What is the Earth?", "u": "https://www.bbc.co.uk/bitesize/articles/zppmqfr"}]}, {"date": "2026-12-24", "label": "24 Dec · Thu (holiday)", "focus": "Light day · metaphors · 10 mixed spellings", "split": {"review": 8, "practice": 14, "wordDictation": 12, "sentenceDictation": 10, "mistakeReview": 16}, "review": ["Holiday — shorter load. Focus on metaphor vs simile and 10 tricky spellings.", "Remember: underline at least one simile and one metaphor in the MYA descriptive piece.", "Circle at least three specific adjectives."], "parentZh": ["假期輕量：明喻 vs 隱喻；10 個較易錯的默寫詞。"], "practice": [{"type": "mc", "prompt": "“The poison dart frogs are shimmering jewels.” (no like/as) This is a…", "options": ["simile", "metaphor", "article", "homophone"], "answer": 1, "explain": "is = metaphor.", "source": "written from the unit (based on WJ draft language)"}, {"type": "mc", "prompt": "MYA descriptive writing should include at least ___ different sensory details.", "options": ["1", "2", "3", "10"], "answer": 2, "explain": "WJ Descriptive Writing-2 checklist: at least 3 senses.", "source": "from WJ checklist"}, {"type": "tf", "prompt": "A metaphor uses like or as.", "answer": false, "explain": "Similes use like/as; metaphors do not.", "source": "from WJ / SGB"}, {"type": "fb", "prompt": "Write the MYA word: underground animals live ___ the ground. (the word itself)", "answers": ["underground"], "explain": "underground is on the list.", "source": "from MYA list"}, {"type": "mc", "prompt": "Which is a specific adjective (better for descriptive writing)?", "options": ["nice", "good", "fragrant", "thing"], "answer": 2, "explain": "fragrant is specific; on MYA list too.", "source": "written from the unit"}], "wordDictation": ["butterfly", "handcrafted", "rattlesnake", "riverbed", "isolated", "method", "dense", "barefoot", "rotten", "hedgehog"], "sentenceDictation": [{"text": "Fragrant flowers grow in the emergent layer.", "source": "written from the unit"}], "videos": [{"t": "BBC Earth: Planet Earth Through The Seasons", "u": "https://www.youtube.com/watch?v=tVQ5H4RNirk"}]}, {"date": "2026-12-25", "label": "25 Dec · Fri (Christmas)", "focus": "Writing planner practice · light spelling", "split": {"review": 10, "practice": 16, "wordDictation": 10, "sentenceDictation": 8, "mistakeReview": 16}, "review": ["Christmas Day — keep it calm. Practise the writing planner only (no full 100-word essay required today unless Jamie wants).", "Planner: Introduction → Main idea 1 / 2 / 3 (each with sensory detail) → Conclusion.", "Use simple present. Goal: ready to write ≥100 words next week."], "parentZh": ["聖誕節輕量：只做描寫文規劃（引言＋三個主旨＋結語），不必強求寫完整篇。"], "practice": [{"type": "mc", "prompt": "Best tense for Module 1 descriptive rainforest writing?", "options": ["simple past only", "simple present", "future only", "past perfect"], "answer": 1, "explain": "WJ Remember to: use the simple present tense.", "source": "from WJ checklist"}, {"type": "mc", "prompt": "How many body paragraphs does the planner ask for?", "options": ["1", "2", "3", "5"], "answer": 2, "explain": "Main Idea 1, 2, 3.", "source": "from WJ Graphic Organiser"}, {"type": "tf", "prompt": "The conclusion should restate the topic and can add feelings.", "answer": true, "explain": "WJ checklist.", "source": "from WJ checklist"}, {"type": "fb", "prompt": "Minimum word count for MYA descriptive writing: ___", "answers": ["100", "100 words"], "explain": "At least 100 words — exam notice.", "source": "exam notice"}, {"type": "mc", "prompt": "Which belongs in the introduction?", "options": ["only a list of animals", "introduce the topic (and feeling)", "only the conclusion sentence", "a listening transcript"], "answer": 1, "explain": "Introduction: subject and feeling.", "source": "from WJ planner"}], "wordDictation": ["canopy", "species", "indigenous", "sustain", "affect", "edible", "insect", "reptile"], "sentenceDictation": [{"text": "The dense canopy blocks the sunlight on the forest floor.", "source": "written from the unit"}], "videos": []}, {"date": "2026-12-26", "label": "26 Dec · Sat", "focus": "Module 2 climate · MYA M2 spelling · prefixes", "split": {"review": 10, "practice": 18, "wordDictation": 12, "sentenceDictation": 10, "mistakeReview": 10}, "review": ["Module 2 theme: Climate Change. Writing genre in class: information report (hooks, topic sentences) — MYA Writing paper still focuses on Module 1 descriptive writing, but grammar/vocab from M2 are in Reading/Listening/Spelling.", "Learn all 12 Module 2 MYA words.", "Prefix patterns from SGB Spelling 1: un-, dis-, re-, pre-, mis-."], "parentZh": ["今日轉 Module 2 氣候主題；12 個 M2 默寫詞；字首 un/dis/re/pre/mis。寫作卷仍以 M1 描寫文為主，但閱讀／聆聽／默寫含 M2。"], "practice": [{"type": "mc", "prompt": "Prefix un- in unhappy means…", "options": ["again", "not / opposite", "before", "wrongly"], "answer": 1, "explain": "un- = not.", "source": "from M2 SGB Spelling 1"}, {"type": "mc", "prompt": "Which word means energy that can be replaced naturally?", "options": ["drought", "renewable", "mudslide", "hurricane"], "answer": 1, "explain": "renewable — MYA M2 list.", "source": "from MYA list"}, {"type": "mc", "prompt": "Burning coal and oil releases gases into the…", "options": ["riverbed", "canopy", "atmosphere", "hedgehog"], "answer": 2, "explain": "atmosphere.", "source": "from MYA list / M2 theme"}, {"type": "fb", "prompt": "Opposite of appear with prefix dis-: ___", "answers": ["disappear"], "explain": "disappear — SGB Spelling 1.", "source": "from M2 SGB Spelling 1"}, {"type": "tf", "prompt": "climate change is one item on the MYA spelling list (two words).", "answer": true, "explain": "Listed as climate change.", "source": "from MYA list"}, {"type": "mc", "prompt": "A long period with little or no rain is a…", "options": ["drought", "butterfly", "method", "equator"], "answer": 0, "explain": "drought.", "source": "from MYA list"}], "wordDictation": ["atmosphere", "climate change", "drought", "effective", "extreme", "global warming", "hurricane", "install", "mudslide", "recycle", "renewable", "reusable"], "sentenceDictation": [{"text": "Global warming can cause extreme weather and drought worldwide.", "source": "G4 M2 Dictation 1"}, {"text": "A devastating typhoon brought strong winds and heavy damage.", "source": "G4 M2 Dictation 1"}], "videos": [{"t": "BBC What’s New: Why does 1.5°C matter?", "u": "https://www.youtube.com/watch?v=5rFmYRXWVio"}, {"t": "Nat Geo Kids: What is climate change", "u": "https://www.natgeokids.com/uk/discover/geography/general-geography/what-is-climate-change/"}]}, {"date": "2026-12-27", "label": "27 Dec · Sun", "focus": "FANBOYS conjunctions · past continuous · M2 dictation sentences", "split": {"review": 10, "practice": 18, "wordDictation": 10, "sentenceDictation": 12, "mistakeReview": 10}, "review": ["Coordinating conjunctions FANBOYS: for, and, nor, but, or, yet, so (join two complete ideas; often with a comma).", "Past continuous: was/were + verb-ing — longer past actions; often with when/while + simple past.", "Sentence dictation today uses the school’s G4 M2 Dictation 1 sheet."], "parentZh": ["今日：並列連詞 FANBOYS；過去進行式；學校 M2 Dictation 1 五句中的前幾句。"], "practice": [{"type": "mc", "prompt": "I missed the bus, ___ I took a taxi.", "options": ["but", "so", "or", "nor"], "answer": 1, "explain": "result → so. SGB conjunction practice.", "source": "from M2 SGB conjunction ex."}, {"type": "mc", "prompt": "We wanted a picnic, ___ the forecast says rain.", "options": ["and", "so", "but", "for"], "answer": 2, "explain": "contrast → but.", "source": "from M2 SGB conjunction ex."}, {"type": "mc", "prompt": "While mum ___ dinner, Dad was reading.", "options": ["cook", "cooked", "was cooking", "is cooking"], "answer": 2, "explain": "two long past actions → past continuous.", "source": "from M2 SGB past continuous"}, {"type": "fb", "prompt": "They ___ listening to music while their mum was cooking. (was/were)", "answers": ["were"], "explain": "they → were.", "source": "from M2 SGB past continuous"}, {"type": "tf", "prompt": "Was Anna eating dinner…? is correct (not Were Anne…).", "answer": true, "explain": "Was + she/Anna.", "source": "from M2 SGB corrections"}, {"type": "mc", "prompt": "Combine idea: The flood is coming. The rescue team is not ready. Best conjunction?", "options": ["so", "but", "or", "nor"], "answer": 1, "explain": "contrast → but.", "source": "from M2 SGB Section B"}], "wordDictation": ["hurricane", "global warming", "atmosphere", "recycle", "install", "effective", "extreme", "reusable", "mudslide", "drought"], "sentenceDictation": [{"text": "Global warming can cause extreme weather and drought worldwide.", "source": "G4 M2 Dictation 1"}, {"text": "A devastating typhoon brought strong winds and heavy damage.", "source": "G4 M2 Dictation 1"}, {"text": "Burning fossil fuels traps heat in our atmosphere.", "source": "G4 M2 Dictation 1"}], "videos": [{"t": "BBC Bitesize: Resources and sustainability", "u": "https://www.bbc.co.uk/bitesize/articles/z2c6m39"}]}, {"date": "2026-12-28", "label": "28 Dec · Mon", "focus": "Information-report craft · hooks · helper verbs · remaining M2 sentences", "split": {"review": 10, "practice": 18, "wordDictation": 10, "sentenceDictation": 12, "mistakeReview": 10}, "review": ["Information report (Module 2 Writing Journal): facts, simple present, organised paragraphs, introduction with a hook, topic sentences, summing-up conclusion.", "Helper-verb rule: does/did take the ending; main verb stays in base form (Did you watch…? not watched).", "Finish all five M2 Dictation 1 sentences across today and review."], "parentZh": ["今日：資訊報告（hook／主題句）概念；does/did + 原形；完成 M2 默寫句子。"], "practice": [{"type": "mc", "prompt": "A hook in an information report is used to…", "options": ["end the report only", "grab the reader’s attention at the start", "replace spelling", "fix the past continuous"], "answer": 1, "explain": "WJ Mini-Lesson 3: hook.", "source": "from M2 WJ objectives"}, {"type": "mc", "prompt": "Fix: Did Max went to the park yesterday?", "options": ["Did Max go to the park yesterday?", "Did Max goes…", "Did Max going…", "Max did went…"], "answer": 0, "explain": "Did + base form go.", "source": "from M2 SGB helper-verb rule"}, {"type": "fb", "prompt": "Correct: Does Sarah ___ to play soccer? (want)", "answers": ["want"], "explain": "Does + base want.", "source": "from M2 SGB helper-verb rule"}, {"type": "tf", "prompt": "Information reports should use facts in the simple present tense.", "answer": true, "explain": "M2 WJ learning objectives.", "source": "from M2 WJ"}, {"type": "mc", "prompt": "Negative short form of: Did they go to the zoo?", "options": ["Didn’t they go to the zoo?", "Did they not went…", "Don’t they went…", "Doesn’t they go…"], "answer": 0, "explain": "Didn’t + subject + base.", "source": "from M2 SGB negative yes/no"}, {"type": "mc", "prompt": "Which MYA word means “can be used again”?", "options": ["reusable", "extinct", "barefoot", "method"], "answer": 0, "explain": "reusable.", "source": "from MYA list"}], "wordDictation": ["climate change", "renewable", "reusable", "recycle", "install", "effective", "extreme", "atmosphere", "drought", "hurricane"], "sentenceDictation": [{"text": "Burning fossil fuels traps heat in our atmosphere.", "source": "G4 M2 Dictation 1"}, {"text": "People can install renewable power at home to save money.", "source": "G4 M2 Dictation 1"}, {"text": "Bringing shopping bags is an effective way to protect marine life.", "source": "G4 M2 Dictation 1"}], "videos": [{"t": "BBC Earth: The Ocean Food Chain", "u": "https://www.youtube.com/watch?v=-LQCqTVjQAU"}]}, {"date": "2026-12-29", "label": "29 Dec · Tue", "focus": "Mixed 40-word spelling · grammar MCQ marathon", "split": {"review": 8, "practice": 22, "wordDictation": 14, "sentenceDictation": 8, "mistakeReview": 8}, "review": ["Mix Module 1 and Module 2. Exam spelling picks 20 from the 40-word list — practise any 14 today.", "Grammar bag: articles, SVA, similes, FANBOYS, past continuous, does/did + base."], "parentZh": ["今日：40 詞混合默寫 + 文法選擇題綜合。"], "practice": [{"type": "mc", "prompt": "Choose the simile:", "options": ["The canopy is a green roof.", "The canopy is like a green roof.", "Canopy green roof.", "The canopy are green."], "answer": 1, "explain": "like → simile.", "source": "written from the unit"}, {"type": "mc", "prompt": "Mike studied hard, ___ he still did not pass.", "options": ["so", "and", "yet", "or"], "answer": 2, "explain": "unexpected contrast → yet.", "source": "from M2 SGB"}, {"type": "mc", "prompt": "I ___ walking home when it started to rain.", "options": ["was", "were", "am", "be"], "answer": 0, "explain": "I was + -ing.", "source": "from M2 SGB"}, {"type": "fb", "prompt": "Homophone: ___ going to the rainforest tomorrow. (They are → short form)", "answers": ["They're", "they're"], "explain": "they're = they are.", "source": "from M2 SGB Spelling 2"}, {"type": "tf", "prompt": "MYA Reading includes grammar points from Module 1 and 2.", "answer": true, "explain": "Exam appendix.", "source": "exam notice"}, {"type": "mc", "prompt": "Which pair are both on the MYA Module 2 list?", "options": ["canopy / hedgehog", "drought / hurricane", "barefoot / insect", "equator / reptile"], "answer": 1, "explain": "drought & hurricane are M2.", "source": "from MYA list"}, {"type": "mc", "prompt": "Neither his father ___ his mother can go.", "options": ["or", "and", "nor", "but"], "answer": 2, "explain": "neither…nor.", "source": "from M2 SGB"}, {"type": "fb", "prompt": "Article: ___ equator runs around the middle of the Earth. (a/an/the)", "answers": ["the"], "explain": "the equator — unique.", "source": "written from the unit"}], "wordDictation": ["affect", "canopy", "indigenous", "stifling", "waterproof", "atmosphere", "global warming", "hurricane", "renewable", "mudslide", "species", "ferocious", "recycle", "install"], "sentenceDictation": [{"text": "Global warming can cause extreme weather and drought worldwide.", "source": "G4 M2 Dictation 1"}, {"text": "Indigenous people live near the riverbed in the rainforest.", "source": "written from the unit"}], "videos": [{"t": "BBC What’s New: Why does 1.5°C matter?", "u": "https://www.youtube.com/watch?v=5rFmYRXWVio"}]}, {"date": "2026-12-30", "label": "30 Dec · Wed", "focus": "Mock-style day · reading skills tips · 20 spelling · writing goals", "split": {"review": 10, "practice": 18, "wordDictation": 14, "sentenceDictation": 8, "mistakeReview": 10}, "review": ["Tomorrow is the last revision day before New Year’s Eve wind-down.", "Reading tips: find detail, gist, and vocabulary in context (LAB reading comps on tribes / rainforest plants).", "Writing goals checklist: ≥100 words, ≥3 senses, ≥3 adjectives (circle), ≥1 simile + ≥1 metaphor (underline), simple present, paragraphs.", "Spelling: practise 20 words (exam format)."], "parentZh": ["模擬日：閱讀技巧提示、寫作檢查清單、20 個默寫詞（考試格式）。無聆聽音檔，聆聽只能作家長朗讀或之後補。"], "practice": [{"type": "mc", "prompt": "Reading for gist means…", "options": ["only checking spelling", "understanding the main idea", "copying every word", "ignoring the title"], "answer": 1, "explain": "Exam: detail, gist and understanding.", "source": "exam notice / LAB skills"}, {"type": "mc", "prompt": "Best first step before writing the descriptive piece?", "options": ["skip the planner", "set 1–2 writing goals and fill the graphic organiser", "write only one sentence", "use only past perfect"], "answer": 1, "explain": "WJ Goal Setting & Graphic Organiser.", "source": "from WJ"}, {"type": "tf", "prompt": "Listening paper is based on Module 1 and 2 themes.", "answer": true, "explain": "Exam appendix.", "source": "exam notice"}, {"type": "mc", "prompt": "Which should you underline in the writing paper?", "options": ["every noun", "simile and metaphor", "only the title", "FANBOYS only"], "answer": 1, "explain": "WJ checklist.", "source": "from WJ checklist"}, {"type": "fb", "prompt": "Spell the MYA word for sliding mud on a hillside: ___", "answers": ["mudslide"], "explain": "mudslide.", "source": "from MYA list"}, {"type": "mc", "prompt": "“Dense” on the MYA list is closest in meaning to…", "options": ["thin and empty", "thickly packed", "sweet-smelling", "hand-made"], "answer": 1, "explain": "dense canopy = thick.", "source": "written from the unit"}], "wordDictation": ["emergent", "equator", "extinct", "fragrant", "handcrafted", "isolated", "rattlesnake", "sustain", "threaten", "underground", "climate change", "drought", "effective", "extreme", "install", "recycle", "reusable", "butterfly", "method", "rotten"], "sentenceDictation": [{"text": "Burning fossil fuels traps heat in our atmosphere.", "source": "G4 M2 Dictation 1"}, {"text": "Bringing shopping bags is an effective way to protect marine life.", "source": "G4 M2 Dictation 1"}], "videos": [{"t": "BBC Studios: Rainforest Animals and Plant Life", "u": "https://www.youtube.com/watch?v=3xN7bPTz7gw"}]}, {"date": "2026-12-31", "label": "31 Dec · Thu (New Year’s Eve)", "focus": "Mistake book · weak spellings · final checklist", "split": {"review": 10, "practice": 14, "wordDictation": 12, "sentenceDictation": 8, "mistakeReview": 16}, "review": ["Clear the mistake book first.", "Re-test the spellings you missed this week.", "Final writing checklist aloud: topic, senses, adjectives, simile, metaphor, 100+ words, CUPS edit.", "Speaking is assessed in lessons after the holiday — practise reading a short rainforest paragraph aloud at home."], "parentZh": ["除夕：清錯題、重默錯詞、寫作清單朗讀一遍。口語在回課後課堂評估。"], "practice": [{"type": "mc", "prompt": "Before submitting writing, CUPS reminds you to check…", "options": ["only drawings", "capitalization, sense, punctuation, spelling", "only similes", "only Module 2 hooks"], "answer": 1, "explain": "CUPS checklist.", "source": "from WJ"}, {"type": "tf", "prompt": "English Speaking for MYA is done during English lessons, not on the Jan 11–12 written papers.", "answer": true, "explain": "Exam appendix: during English lessons; schedule on eClass/Google Classroom.", "source": "exam notice"}, {"type": "mc", "prompt": "Exam spelling asks for ___ words from the 40-word list.", "options": ["10", "20", "40", "60"], "answer": 1, "explain": "20 words — exam notice.", "source": "exam notice"}, {"type": "fb", "prompt": "Helper rule: Did you ___ the movie? (watch)", "answers": ["watch"], "explain": "Did + base.", "source": "from M2 SGB"}, {"type": "mc", "prompt": "Which paper is on 12 Jan 2027 morning with Spelling?", "options": ["Writing only", "Listening + Spelling", "Math", "Science"], "answer": 1, "explain": "Timetable: 10:05–11:20 Listening + Spelling.", "source": "exam notice"}], "wordDictation": ["indigenous", "stifling", "waterproof", "atmosphere", "hurricane", "renewable", "ferocious", "species", "global warming", "canopy", "mudslide", "effective"], "sentenceDictation": [{"text": "A devastating typhoon brought strong winds and heavy damage.", "source": "G4 M2 Dictation 1"}, {"text": "A ferocious rattlesnake may threaten small animals.", "source": "written from the unit"}], "videos": [{"t": "BBC Bitesize: Resources and sustainability", "u": "https://www.bbc.co.uk/bitesize/articles/z2c6m39"}]}]};
+const EngApp = (() => {
+  const PFX = "jamieEng2026_";
+  const FIRST_KEY = "jamieEngFirst2026";
+  const PIN = "2468";
+  let dayIndex = 0;
+  const load = (k, def) => { try { const v = localStorage.getItem(PFX+k); return v ? JSON.parse(v) : def; } catch(e){ return def; } };
+  const save = (k, v) => { try { localStorage.setItem(PFX+k, JSON.stringify(v)); } catch(e){} };
+  const firstAll = () => { try { const v = JSON.parse(localStorage.getItem(FIRST_KEY) || "{}"); return (v && typeof v === "object") ? v : {}; } catch(e){ return {}; } };
+  const firstGet = id => firstAll()[id] || null;
+  const firstPut = rec => { const all = firstAll(); if (!all[rec.id]) { all[rec.id] = rec; try { localStorage.setItem(FIRST_KEY, JSON.stringify(all)); } catch(e){} } return all[rec.id]; };
+  const firstRetry = (id, r) => { const all = firstAll(); const rec = all[id]; if (!rec) return null; rec.retries = rec.retries || []; rec.retries.push(r); try { localStorage.setItem(FIRST_KEY, JSON.stringify(all)); } catch(e){} return rec; };
+  const nowStr = () => { const t = new Date(); const p = n => String(n).padStart(2,"0"); return t.getFullYear()+"-"+p(t.getMonth()+1)+"-"+p(t.getDate())+" "+p(t.getHours())+":"+p(t.getMinutes()); };
+  const days = () => ENG_DATA.days;
+  const dcur = () => days()[dayIndex];
+  const doneMap = () => load("done_"+dcur().date, {});
+  const setDone = (task, val) => { const m = doneMap(); m[task]=!!val; save("done_"+dcur().date, m); paintDays(); };
+  const mistakes = () => load("mistakes", []);
+  const addMistake = (item) => { const list = mistakes(); const i = list.findIndex(x => x.id===item.id); if (i>=0) list[i] = Object.assign({}, list[i], item, {given: list[i].given !== undefined ? list[i].given : item.given}); else list.push(item); save("mistakes", list); renderMistake(); };
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const norm = s => String(s||'').trim().toLowerCase().replace(/\s+/g,' ');
+  function retryListHTML(rec){ return (rec.retries||[]).map((r,k)=>'<div class="ritem '+(r.ok?'good':'no')+'">Retry '+(k+1)+': '+esc(r.given===""?"(blank)":r.given)+' → '+(r.ok?'✅ Correct':'❌ Wrong')+'</div>').join(''); }
+  function retryBoxHTML(rec, mcOpts){
+    const p = "ert_" + rec.id.replace(/[^\w]/g,"_");
+    let h = '<div class="retrybox" id="'+p+'_box"><div class="rh">🔁 Try again here. Your first answer stays above.</div>';
+    if (mcOpts) h += '<div class="opts">'+mcOpts.map((o,j)=>'<label><input type="radio" name="'+p+'_r" value="'+j+'"><span>'+esc(o)+'</span></label>').join('')+'</div>';
+    else h += '<input type="text" id="'+p+'_rin" autocomplete="off" spellcheck="false" placeholder="Try again here">';
+    h += ' <button class="small sec" data-eng-retry="'+esc(rec.id)+'">Retry</button><div class="rlist">'+retryListHTML(rec)+'</div></div>';
+    return h;
+  }
+  function applyQLock(rec, qi, q){
+    const qid = 'eq'+qi; const fb = document.getElementById('efb'+qi); if (!fb) return;
+    const box = fb.closest('.q');
+    if (q.type==='mc' || q.type==='tf') {
+      document.querySelectorAll('input[name="eq'+qi+'"]').forEach(r => { if (String(r.value)===String(rec.sel)) r.checked=true; r.disabled=true; });
+    } else {
+      const inp = document.getElementById('ein'+qi); if (inp){ inp.value=rec.raw; inp.readOnly=true; inp.classList.add('locked'); }
+    }
+    if (box){ const b=box.querySelector('button[data-eng-check]'); if (b){ b.disabled=true; b.textContent='🔒 Locked'; } }
+    fb.className = rec.ok ? 'fb good' : 'fb no';
+    fb.innerHTML = (rec.ok ? '✅ Correct! ' : '❌ First answer locked: '+esc(rec.given===""?"(blank)":rec.given)+'<br>Answer: '+esc(rec.correctText)+' ') + '<span class="locktag">🔒 First answer locked</span><div class="expl">'+esc(rec.explain||'')+'</div>';
+    if (!rec.ok) {
+      let rb = document.getElementById('ert_'+rec.id.replace(/[^\w]/g,'_')+'_box');
+      if (!rb){ fb.insertAdjacentHTML('afterend', retryBoxHTML(rec, (q.type==='mc'||q.type==='tf')?q.options:null)); }
+      else rb.querySelector('.rlist').innerHTML = retryListHTML(rec);
+    }
+  }
+  function applyDictLock(rec, kind, i){
+    const prefix = kind==='word'?'ew':'es';
+    const inp = document.getElementById(prefix+i); const fb = document.getElementById(prefix+'fb'+i); if (!inp||!fb) return;
+    inp.value = rec.raw; inp.readOnly = true; inp.classList.add('locked');
+    fb.className = rec.ok ? 'fb good' : 'fb no';
+    fb.innerHTML = (rec.ok?'✅ Correct':'❌ First: '+esc(rec.given===""?"(blank)":rec.given)+' · Answer: '+esc(rec.correctText)) + ' <span class="locktag">🔒</span>';
+    if (!rec.ok){
+      const id = 'ert_'+rec.id.replace(/[^\w]/g,'_')+'_box';
+      if (!document.getElementById(id)) fb.insertAdjacentHTML('afterend', retryBoxHTML(rec, null));
+      else document.getElementById(id).querySelector('.rlist').innerHTML = retryListHTML(rec);
+    }
+  }
+  function paintDays(){
+    const el = document.getElementById('engDays'); if (!el) return;
+    let doneAll=0, totalAll=0;
+    el.innerHTML = days().map((d,i)=>{
+      const m = load('done_'+d.date, {});
+      const tasks = ['review','practice','words','sents','mist'];
+      const done = tasks.filter(t=>m[t]).length; doneAll+=done; totalAll+=tasks.length;
+      const pct = Math.round(done/tasks.length*100);
+      return '<button data-i="'+i+'" class="'+(i===dayIndex?'active':'')+'"><span class="t">'+esc(d.label)+'</span><span style="font-size:13px">'+esc(d.focus)+'</span><div class="bar"><i style="width:'+pct+'%"></i></div></button>';
+    }).join('');
+    el.querySelectorAll('button').forEach(b => b.onclick = () => { dayIndex=+b.dataset.i; save('curDay', dayIndex); paintDays(); renderDay(); });
+    const pct = totalAll? Math.round(doneAll/totalAll*100):0;
+    const bar = document.getElementById('engOverallBar'); if (bar) bar.style.width=pct+'%';
+    const txt = document.getElementById('engOverallTxt'); if (txt) txt.textContent = pct+'% English tasks done (this device)';
+  }
+  function section(id, title, mins, checked, body){
+    return '<div class="card" id="engsec_'+id+'"><div class="taskhead"><label class="done"><input type="checkbox" data-eng-done="'+id+'" '+(checked?'checked':'')+'> ✅</label><div><b>'+title+'</b> · '+mins+' min</div></div>'+body+'</div>';
+  }
+  function renderDay(){
+    const d = dcur(); const dm = doneMap();
+    let h = '';
+    // videos
+    if (d.videos && d.videos.length){
+      h += section('video', '▶ Videos / documentaries', 8, !!dm.video,
+        '<p>Open a link. After watching, say three key points in English.</p><div class="videos">'+
+        d.videos.map(v=>'<a href="'+v.u+'" target="_blank" rel="noopener">'+esc(v.t)+'</a>').join('')+'</div>');
+    }
+    h += section('review', 'Review', (d.split&&d.split.review)||10, !!dm.review,
+      '<ul>'+d.review.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>'+(parentMode? '<div class="pnote">'+ (d.parentZh||[]).map(esc).join('<br>')+'</div>':''));
+    // practice
+    let pq = '';
+    d.practice.forEach((q,qi)=>{
+      pq += '<div class="q" id="eqwrap'+qi+'"><div class="qt">'+esc(q.prompt)+'</div>';
+      if (q.type==='mc' || q.type==='tf'){
+        const opts = q.type==='tf' ? ['True','False'] : q.options;
+        // normalize tf into options on the fly
+        const useOpts = q.type==='tf' ? ['True','False'] : q.options;
+        pq += '<div class="opts">'+useOpts.map((o,j)=>'<label><input type="radio" name="eq'+qi+'" value="'+j+'"><span>'+esc(o)+'</span></label>').join('')+'</div>';
+      } else {
+        pq += '<div style="margin:8px 0"><input type="text" id="ein'+qi+'" autocomplete="off" placeholder="Type your answer in English"></div>';
+      }
+      pq += '<button class="small" data-eng-check="'+qi+'">Check</button><div class="fb" id="efb'+qi+'"></div></div>';
+    });
+    h += section('practice', 'Practice', (d.split&&d.split.practice)||18, !!dm.practice, pq+'<button class="ok" id="engCheckAll">Check all</button>');
+    // words
+    let wd = '<p>Press 🔊, then type the word. First Check locks your answer.</p><div class="dict">';
+    (d.wordDictation||[]).forEach((w,wi)=>{
+      wd += '<div class="row"><button class="small sec" data-eng-speak="'+esc(w)+'">🔊</button> <input type="text" id="ew'+wi+'" autocomplete="off" autocapitalize="off" spellcheck="false"> <span class="fb" id="ewfb'+wi+'"></span></div>';
+    });
+    wd += '</div><button class="small" id="engCheckWords">Check spelling</button><div class="fb" id="ewdmsg"></div>';
+    h += section('words', 'Word dictation', (d.split&&d.split.wordDictation)||12, !!dm.words, wd);
+    // sentences
+    let sd = '<p>Press 🔊, then type the sentence.</p><div class="dict">';
+    (d.sentenceDictation||[]).forEach((s,si)=>{
+      const text = typeof s==='string' ? s : s.text;
+      sd += '<div class="row"><button class="small sec" data-eng-speak="'+esc(text)+'">🔊</button> <input type="text" id="es'+si+'" style="min-width:60%" autocomplete="off"> <span class="fb" id="esfb'+si+'"></span></div>';
+    });
+    sd += '</div><button class="small" id="engCheckSents">Check sentences</button><div class="fb" id="esdmsg"></div>';
+    h += section('sents', 'Sentence dictation', (d.split&&d.split.sentenceDictation)||10, !!dm.sents, sd);
+    h += section('mist', 'Mistake review', (d.split&&d.split.mistakeReview)||10, !!dm.mist, '<p>Scroll to the mistake book below. First wrong answers stay locked.</p>');
+    document.getElementById('engDayContent').innerHTML = h;
+    // wire
+    document.querySelectorAll('[data-eng-done]').forEach(cb => cb.onchange = () => setDone(cb.getAttribute('data-eng-done'), cb.checked));
+    document.querySelectorAll('[data-eng-check]').forEach(b => b.onclick = () => checkQ(+b.getAttribute('data-eng-check')));
+    const ca = document.getElementById('engCheckAll'); if (ca) ca.onclick = () => { d.practice.forEach((_,qi)=>checkQ(qi)); setDone('practice', true); };
+    document.querySelectorAll('[data-eng-speak]').forEach(b => b.onclick = () => { try { const u = new SpeechSynthesisUtterance(b.getAttribute('data-eng-speak')); u.lang='en-GB'; speechSynthesis.speak(u);} catch(e){} });
+    const cw = document.getElementById('engCheckWords'); if (cw) cw.onclick = checkWords;
+    const cs = document.getElementById('engCheckSents'); if (cs) cs.onclick = checkSents;
+    document.querySelectorAll('[data-eng-retry]').forEach(b => b.onclick = () => retryFirst(b.getAttribute('data-eng-retry')));
+    // restore locks
+    d.practice.forEach((q,qi)=>{ const rec=firstGet(d.date+'_q'+qi); if (rec) applyQLock(rec, qi, q); });
+    (d.wordDictation||[]).forEach((w,wi)=>{ const rec=firstGet(d.date+'_w'+wi); if (rec) applyDictLock(rec,'word',wi); });
+    (d.sentenceDictation||[]).forEach((s,si)=>{ const rec=firstGet(d.date+'_s'+si); if (rec) applyDictLock(rec,'sent',si); });
+    renderMistake(); renderParentRecord();
+  }
+  function qAnswer(q){
+    if (q.type==='tf') return {opts:['True','False'], answer: q.answer?0:1, correctText: q.answer?'True':'False'};
+    if (q.type==='mc') return {opts:q.options, answer:q.answer, correctText:q.options[q.answer]};
+    return {opts:null, answer:null, correctText:(q.answers||[])[0]||''};
+  }
+  function checkQ(qi){
+    const d=dcur(); const q=d.practice[qi]; const id=d.date+'_q'+qi;
+    if (firstGet(id)){ applyQLock(firstGet(id), qi, q); return; }
+    const meta = qAnswer(q);
+    let ok=false, given='', raw='', selIdx=null, correctText=meta.correctText;
+    if (q.type==='mc' || q.type==='tf'){
+      const sel = document.querySelector('input[name="eq'+qi+'"]:checked');
+      if (!sel){ document.getElementById('efb'+qi).textContent='Please choose an answer.'; return; }
+      selIdx=+sel.value; raw=sel.value; given=meta.opts[selIdx];
+      ok = selIdx === meta.answer;
+    } else {
+      const inp=document.getElementById('ein'+qi); raw=inp.value; given=raw;
+      if (!norm(given)){ document.getElementById('efb'+qi).textContent='Please type an answer.'; return; }
+      ok = (q.answers||[]).map(norm).includes(norm(given));
+    }
+    if (!ok) addMistake({id, date:d.date, kind:'practice', prompt:q.prompt, given, explain: parentMode?('Answer: '+correctText+' · '+(q.explain||'')):'Ask a parent, or check again after studying.'});
+    const rec = firstPut({id, day:d.date, subject:'english', kind:'practice', order:qi, question:q.prompt, qtype:q.type, sel:selIdx, raw, given, ok, correctText, explain:q.explain||'', at:nowStr(), retries:[]});
+    applyQLock(rec, qi, q);
+    document.querySelectorAll('[data-eng-retry]').forEach(b => b.onclick = () => retryFirst(b.getAttribute('data-eng-retry')));
+    renderParentRecord();
+  }
+  function checkWords(){
+    const d=dcur(); let right=0, wrong=0;
+    (d.wordDictation||[]).forEach((w,wi)=>{
+      const id=d.date+'_w'+wi; if (firstGet(id)){ applyDictLock(firstGet(id),'word',wi); if (firstGet(id).ok) right++; else wrong++; return; }
+      const inp=document.getElementById('ew'+wi); const raw=inp?inp.value:'';
+      if (!norm(raw)) return;
+      const ok = norm(raw)===norm(w);
+      if (!ok) addMistake({id, date:d.date, kind:'word', prompt:'Spell', given:raw, explain: parentMode?('Answer: '+w):'Ask a parent for the spelling.'});
+      const rec=firstPut({id, day:d.date, subject:'english', kind:'word', order:1000+wi, question:'Word dictation '+(wi+1), raw, given:raw, ok, correctText:w, at:nowStr(), retries:[]});
+      applyDictLock(rec,'word',wi); if (ok) right++; else wrong++;
+    });
+    document.querySelectorAll('[data-eng-retry]').forEach(b => b.onclick = () => retryFirst(b.getAttribute('data-eng-retry')));
+    const msg=document.getElementById('ewdmsg'); if (msg){ msg.className=wrong?'fb no':'fb good'; msg.textContent=right+' correct, '+wrong+' to practise again.'; }
+    setDone('words', true); renderParentRecord();
+  }
+  function checkSents(){
+    const d=dcur(); let right=0, wrong=0;
+    (d.sentenceDictation||[]).forEach((s,si)=>{
+      const text=typeof s==='string'?s:s.text; const id=d.date+'_s'+si;
+      if (firstGet(id)){ applyDictLock(firstGet(id),'sent',si); if (firstGet(id).ok) right++; else wrong++; return; }
+      const inp=document.getElementById('es'+si); const raw=inp?inp.value:'';
+      if (!norm(raw)) return;
+      const ok = norm(raw)===norm(text);
+      if (!ok) addMistake({id, date:d.date, kind:'sentence', prompt:'Sentence', given:raw, explain: parentMode?('Answer: '+text):'Ask a parent.'});
+      const rec=firstPut({id, day:d.date, subject:'english', kind:'sentence', order:2000+si, question:'Sentence dictation '+(si+1), raw, given:raw, ok, correctText:text, at:nowStr(), retries:[]});
+      applyDictLock(rec,'sent',si); if (ok) right++; else wrong++;
+    });
+    document.querySelectorAll('[data-eng-retry]').forEach(b => b.onclick = () => retryFirst(b.getAttribute('data-eng-retry')));
+    const msg=document.getElementById('esdmsg'); if (msg){ msg.className=wrong?'fb no':'fb good'; msg.textContent=right+' correct, '+wrong+' to practise again.'; }
+    setDone('sents', true); renderParentRecord();
+  }
+  function retryFirst(id){
+    const rec=firstGet(id); if (!rec) return;
+    const p='ert_'+id.replace(/[^\w]/g,'_');
+    let given='', ok=false, raw='';
+    const radios=document.querySelectorAll('input[name="'+p+'_r"]');
+    if (radios.length){
+      const sel=[...radios].find(r=>r.checked); if (!sel) return;
+      raw=sel.value; given=sel.parentElement.querySelector('span').textContent; ok = String(sel.value)===String(rec.sel !== undefined && rec.ok ? rec.sel : (()=>{
+        // compare to correctText via options text
+        return [...radios].findIndex(r => r.parentElement.querySelector('span').textContent === rec.correctText);
+      })());
+      // Better: match correctText
+      ok = given === rec.correctText;
+    } else {
+      const inp=document.getElementById(p+'_rin'); if (!inp) return; raw=inp.value; given=raw; ok = norm(raw)===norm(rec.correctText);
+    }
+    const nr=firstRetry(id,{given, ok, at:nowStr()});
+    const box=document.getElementById(p+'_box'); if (box) box.querySelector('.rlist').innerHTML=retryListHTML(nr);
+    renderParentRecord();
+  }
+  function renderMistake(){
+    const list=mistakes();
+    let h='<h3>📕 Mistake book (English)</h3>'+(parentMode?'<button class="small bad" id="engClearMist">🗑 Clear (parent)</button>':'<p class="parentonly">🔒 Only a parent can clear or delete mistakes.</p>');
+    if (!list.length) h+='<p style="color:var(--muted)">No mistakes yet.</p>';
+    else list.slice().reverse().forEach(m=>{
+      h+='<div class="mk"><span class="tag">'+esc(m.kind)+'</span><span class="tag">'+esc(m.date)+'</span><div style="font-weight:700;margin-top:4px">'+esc(m.prompt)+'</div>';
+      if (m.given!==undefined) h+='<div style="font-size:15px">First answer: '+esc(m.given===""?"(blank)":m.given)+' 🔒</div>';
+      h+='<div class="expl">'+esc(m.explain||'')+'</div></div>';
+    });
+    const el=document.getElementById('engMistakeBook'); if (el) el.innerHTML=h;
+    const clr=document.getElementById('engClearMist'); if (clr) clr.onclick=()=>{ if (confirm('Clear all English mistakes?')){ save('mistakes',[]); renderMistake(); }};
+  }
+  function renderParentRecord(){
+    const el=document.getElementById('engParentRecord'); if (!el) return;
+    if (!parentMode){ el.style.display='none'; return; }
+    el.style.display='';
+    const all=firstAll(); const rows=Object.values(all).filter(r=>r.subject==='english').sort((a,b)=> (a.day+''+a.order).localeCompare(b.day+''+b.order));
+    let h='<h3>📋 Parent record — English first answers</h3><table><tr><th>Day</th><th>Kind</th><th>Question</th><th>First answer</th><th>OK?</th><th>Correct</th><th>Retries</th></tr>';
+    rows.forEach(r=>{
+      h+='<tr><td>'+esc(r.day)+'</td><td>'+esc(r.kind)+'</td><td>'+esc(r.question)+'</td><td>'+esc(r.given===""?"(blank)":r.given)+'</td><td class="'+(r.ok?'good':'no')+'">'+(r.ok?'✅':'❌')+'</td><td>'+esc(r.correctText)+'</td><td>'+(r.retries||[]).length+'</td></tr>';
+    });
+    h+='</table>'; el.innerHTML=h;
+  }
+  function show(){
+    dayIndex = load('curDay', 0) || 0;
+    if (dayIndex >= days().length) dayIndex=0;
+    paintDays(); renderDay();
+  }
+  return { show, renderParentRecord };
+})();
+
+
+/* ===================== CHINESE APP ===================== */
+const CHI_DATA = {"meta": {"subject": "中文", "student": "Jamie Kwong（康哥），培僑書院 P4", "range": "2026-12-20 to 2026-12-31", "exam": {"listening": "2027-01-06 10:05–11:20", "reading": "2027-01-07 10:05–11:20（50 分鐘）", "writing": "2027-01-08 08:30–09:45（50 分鐘）", "speaking": "課堂進行：看圖說話 1 分鐘 + 小組討論 3 分鐘", "scope": "課本單元一、三、五、八；閱讀及聆聽理解練習（四上）語文運用；實用文（書信≥70字／便條）+ 記敍短文≥200字", "source": "各位家長︰.pdf 附件"}, "parentPin": "2468", "storagePrefix": "jamieChi2026_"}, "days": [{"date": "2026-12-20", "label": "20日 · 日", "half": false, "focus": "單元一《觀潮》：詞語、連環喻／誇張、潮來順序", "sources": ["筆記第一冊 p.1–3、7（觀潮）", "課業第一冊 詞語寶庫第1課", "考試通知：單元一", "CCTV 錢塘江大潮影片（已核對）"], "review": ["主題：欣賞及感受大自然。精讀：《觀潮》《走月亮》。", "《觀潮》按「潮來前 → 潮來時 → 潮頭過後」順序寫錢塘江大潮。", "基礎知識：開門見山、連環喻、誇張、擬人；段意合併法。", "今日詞語（第1課）：寬闊、沸騰、籠罩、若隱若現、齊頭並進、人聲鼎沸、風平浪靜、漫天捲地。"], "videos": [{"t": "CCTV：多視角看錢塘江大潮", "u": "https://www.youtube.com/watch?v=6VtRZBzfDKQ"}, {"t": "CCTV紀錄：《錢塘江》賞大潮", "u": "https://www.youtube.com/watch?v=F6pibh_r-nU"}], "practice": [{"type": "mc", "prompt": "《觀潮》第一段「錢塘江大潮，自古以來被稱為天下奇觀」主要用了哪種開頭方法？", "options": ["開門見山", "倒敍", "設置懸念", "先抑後揚"], "answer": 0, "explain": "筆記：開門見山，直接點出「奇」。", "source": "筆記第一冊 基礎知識寶庫"}, {"type": "mc", "prompt": "課文描寫大潮的主要順序是？", "options": ["潮來前→潮來時→潮頭過後", "潮頭過後→潮來時→潮來前", "聲音→顏色→形狀", "早上→中午→晚上"], "answer": 0, "explain": "課文問題／思考圖像。", "source": "筆記第一冊 課文問題"}, {"type": "mc", "prompt": "「浪潮猶如千萬匹白色戰馬齊頭並進」主要是？", "options": ["連環喻中的比喻", "排比", "設問", "反問"], "answer": 0, "explain": "筆記稱這段為連環喻，寫形狀、顏色、聲音。", "source": "筆記第一冊"}, {"type": "fb", "prompt": "把「山崩地裂」這種把聲音寫得特別大的手法名稱寫出來：", "answers": ["誇張"], "explain": "誇張，突出大潮氣勢。", "source": "筆記第一冊"}, {"type": "mc", "prompt": "「籠罩」最適合用在哪一句？", "options": ["薄霧籠罩着江面", "他籠罩地跑回家", "籠罩是一種動物", "請把書籠罩起來"], "answer": 0, "explain": "造句重點詞：籠罩。", "source": "單元一寫作目標"}], "wordDictation": ["寬闊", "沸騰", "籠罩", "若隱若現", "齊頭並進", "人聲鼎沸", "風平浪靜", "漫天捲地", "奔騰", "薄霧"], "sentenceDictation": ["錢塘江大潮自古以來被稱為天下奇觀。", "浪潮猶如千萬匹白色戰馬齊頭並進。"]}, {"date": "2026-12-21", "label": "21日 · 一", "half": false, "focus": "單元一《走月亮》：排比、感官、第2課詞語", "sources": ["排比句.pdf", "筆記第一冊 單元一", "課業 詞語寶庫第2課", "默書一創默：多感官四字詞語"], "review": ["《走月亮》：月光下的景象，寓情於景。", "排比句練習（走月亮相關）：____是那樣的___，照亮了____，照亮了____，也照亮了____。", "第2課詞語：淘洗、柔和、鵝卵石、閃閃爍爍、坑坑窪窪、招待、稻穗。", "創默方向：形容食物的多感官四字詞語，例如金黃誘人、香氣撲鼻、鮮甜多汁。"], "videos": [{"t": "BBC CBeebies：怎樣過農曆新年（文化／節日）", "u": "https://www.bbc.co.uk/cbeebies/watch/chinese-new-year"}], "practice": [{"type": "mc", "prompt": "「月光是那樣的明亮，照亮了溪水，照亮了小路，也照亮了阿媽的臉」這種句子是？", "options": ["排比", "設問", "反問", "雙關"], "answer": 0, "explain": "排比句.pdf／走月亮課後思路。", "source": "排比句.pdf"}, {"type": "mc", "prompt": "寫記敍文時，多感官描寫通常不包括？", "options": ["視覺", "聽覺", "嗅覺", "方程式"], "answer": 3, "explain": "感官：視聽嗅味觸。", "source": "筆記默書創默表"}, {"type": "fb", "prompt": "寫出一個描寫食物「嗅覺」的四字詞語（筆記例子之一）：", "answers": ["香氣撲鼻", "醇香四溢", "濃香滿溢", "奶香綿長"], "explain": "默書一創默表。", "source": "筆記第一冊 p.2"}, {"type": "mc", "prompt": "「閃閃爍爍」最適合形容？", "options": ["水面的波光或星光", "一塊大石頭", "一本合上的書", "關上的門"], "answer": 0, "explain": "第2課詞語。", "source": "詞語寶庫"}, {"type": "tf", "prompt": "《走月亮》只寫風景，完全沒有感情。", "answer": false, "explain": "寓情於景，寫幸福與快樂。", "source": "單元一目標"}], "wordDictation": ["淘洗", "柔和", "鵝卵石", "閃閃爍爍", "坑坑窪窪", "招待", "稻穗", "金黃誘人", "香氣撲鼻", "鮮甜多汁"], "sentenceDictation": ["細細的溪水流着山草和野花的香味。", "阿媽牽着我走月亮。"]}, {"date": "2026-12-22", "label": "22日 · 二（校內默書日）", "half": false, "focus": "對齊第四次默書：第25、27課詞語＋背默《王戎不取道旁李》＋歷史成語", "sources": ["中文.docx 第四次默書通知", "筆記第二冊 第25課／第27課", "考試範圍單元八"], "review": ["校內默書（12月22日）：詞語第25課及第27課；背默第25課；創默與歷史故事有關的成語（如指鹿為馬）。", "第25課《王戎不取道旁李》：善於觀察、勤於思考。", "第27課《故事二則》：《扁鵲治病》（諱疾忌醫）、《紀昌學射》（練好基本功）。", "近義：荒蕪～荒涼；提心吊膽～膽戰心驚；聚精會神～全神貫注。"], "videos": [{"t": "CCTV紀錄：《錢塘江》（歷史／奇觀描寫對照）", "u": "https://www.youtube.com/watch?v=F6pibh_r-nU"}], "practice": [{"type": "mc", "prompt": "道邊李樹多子，諸兒競走取之，王戎不動。他認為這些李子多半是？", "options": ["苦的", "甜的", "很大的", "主人送的"], "answer": 0, "explain": "此必苦李。", "source": "第25課"}, {"type": "fb", "prompt": "寫出《扁鵲治病》課文主旨相關的成語（四字）：", "answers": ["諱疾忌醫"], "explain": "蔡桓公不聽勸告，終食惡果。", "source": "筆記第二冊 p.23–24"}, {"type": "mc", "prompt": "紀昌學射，老師為什麼先讓他練眼力？", "options": ["先打好基本功", "因為沒有弓箭", "因為他怕高", "因為要比賽跑步"], "answer": 0, "explain": "練基礎才能百發百中。", "source": "第27課"}, {"type": "mc", "prompt": "與歷史故事有關的成語例子是？", "options": ["指鹿為馬", "金黃誘人", "香氣撲鼻", "軟糯黏牙"], "answer": 0, "explain": "第四次默書創默範圍。", "source": "中文.docx"}, {"type": "fb", "prompt": "「提心吊膽」的近義詞（筆記）：", "answers": ["膽戰心驚"], "explain": "詞語積累近義表。", "source": "筆記第二冊 p.19"}], "wordDictation": ["荒蕪", "灌溉", "提心吊膽", "聚精會神", "目標", "恐怕", "無能為力", "指鹿為馬", "諱疾忌醫", "百發百中"], "sentenceDictation": ["王戎說：此必苦李。", "我們要養成善於觀察、勤於思考的習慣。"]}, {"date": "2026-12-23", "label": "23日 · 三（半天）", "half": true, "focus": "半天輕量：便條格式", "sources": ["四年級寫作小錦囊.pdf 便條", "考試寫作：實用文"], "review": ["聖誕慶祝半天，溫習宜短。", "便條格式：收便條的人 → 正文 → 寫便條的人 → 即日上／下午____時。", "緊跟題目要求；能抄的內容儘量全抄；「你／您」要用對。"], "videos": [], "practice": [{"type": "mc", "prompt": "便條通常最先寫的是？", "options": ["收便條的人", "祝福語「祝 生活愉快」", "寫信日期在稱呼之前", "文章標題"], "answer": 0, "explain": "寫作小錦囊：便條格式。", "source": "寫作小錦囊"}, {"type": "tf", "prompt": "便條也要像書信一樣寫「親愛的____：」和「祝 生活愉快」。", "answer": false, "explain": "便條更簡短，格式不同於書信。", "source": "寫作小錦囊"}, {"type": "fb", "prompt": "便條末尾常寫時間，例如：即日上午____時。請填「即日」後面常見的兩個字之一：", "answers": ["上午", "下午"], "explain": "即日上／下午___時。", "source": "寫作小錦囊"}], "wordDictation": ["便條", "正文", "收件人"], "sentenceDictation": ["請把功課交到老師的抽屜。"]}, {"date": "2026-12-24", "label": "24日 · 四（假期）", "half": true, "focus": "假期輕量：單元三古詩三首", "sources": ["課本目錄 單元三：暮江吟、題西林壁、雪梅", "考試範圍單元三"], "review": ["單元三古詩：《暮江吟》（白居易）、《題西林壁》（蘇軾）、《雪梅》（盧梅坡）。", "溫習方向：能正確朗讀、了解大意；考試閱讀範圍包括單元三。", "《題西林壁》名句方向：橫看成嶺側成峰——觀察角度不同，所見不同。"], "videos": [{"t": "唐詩動畫導讀（兒童向合集，含經典名篇）", "u": "https://www.youtube.com/watch?v=DkgLJzNq2_0"}, {"t": "momokids：唱唐詩【春曉】（朗讀節奏參考）", "u": "https://www.youtube.com/watch?v=usxTT3Z-RHE"}], "practice": [{"type": "mc", "prompt": "《題西林壁》「橫看成嶺側成峰」說明了什麼？", "options": ["觀察角度不同，山的樣子也不同", "山上只有梅花", "作者在河邊釣魚", "夜晚一定下雪"], "answer": 0, "explain": "單元三古詩大意。", "source": "課本單元三"}, {"type": "mc", "prompt": "下列哪一首屬於單元三「古詩三首」？", "options": ["暮江吟", "涼州詞", "出塞", "夏日絕句"], "answer": 0, "explain": "涼州詞／出塞／夏日絕句在單元七，不在今次考試單元。", "source": "課本目錄＋考試通知"}, {"type": "fb", "prompt": "寫出單元三其中一首古詩的詩題：", "answers": ["暮江吟", "題西林壁", "雪梅"], "explain": "三首皆可。", "source": "目錄"}], "wordDictation": ["暮江吟", "題西林壁", "雪梅", "橫看成嶺側成峰"], "sentenceDictation": ["橫看成嶺側成峰，遠近高低各不同。"]}, {"date": "2026-12-25", "label": "25日 · 五（聖誕）", "half": true, "focus": "聖誕輕量：記敍文結構規劃（不強求寫完整篇）", "sources": ["四年級寫作小錦囊.pdf 記敍文", "考試：短文記敍≥200字"], "review": ["記敍六要素：時、地、人、事、因、果（經過）。", "結構提示：第一段時地人起因 → 第二段略寫所見所聞 → 第三段詳寫一件事 → 第四段感受／道理。", "口訣：感官、修辭要記牢。今日只做規劃，不強求寫滿200字。"], "videos": [], "practice": [{"type": "mc", "prompt": "記敍文開頭第一段通常要寫清？", "options": ["時、地、人、起因", "只有成語解釋", "只有古詩默寫", "只有拼音"], "answer": 0, "explain": "寫作小錦囊結構。", "source": "寫作小錦囊"}, {"type": "mc", "prompt": "總結段「萬能公式」之一是？", "options": ["感受＋明白道理", "只抄題目一字不改", "不要寫感受", "只寫英文"], "answer": 0, "explain": "寫作小錦囊。", "source": "寫作小錦囊"}, {"type": "tf", "prompt": "中期評估短文是記敍文，不少於200字。", "answer": true, "explain": "考試通知寫作範圍。", "source": "Exam_Notice"}], "wordDictation": ["記敍", "感受", "經過"], "sentenceDictation": ["這件事讓我明白要堅持不懈。"]}, {"date": "2026-12-26", "label": "26日 · 六", "half": false, "focus": "單元三《爬山虎的腳》《蟋蟀的住宅》詞語與觀察順序", "sources": ["筆記第一冊 詞語寶庫第10–11課", "第二次默書範圍", "課業思考圖像"], "review": ["第10課詞語：均勻、空隙、痕跡、重疊、觸角、嫩綠、蝸牛、拂過、逐漸、緊貼、引人注意。", "爬山虎腳的過程：觸、變、巴、貼、爬。", "第11課詞語：隱蔽、慎重、挖掘、柔弱、傾斜、簡樸、寬敞、佈置、住宅、隨遇而安。", "創默方向（第二次默書）：描寫植物顏色、形狀的四字詞語，如枝繁葉茂、萬紫千紅、花團錦簇。"], "videos": [{"t": "National Geographic Kids：植物生命周期", "u": "https://www.natgeokids.com/uk/discover/science/nature/the-life-cycle-of-flowering-plants/"}], "practice": [{"type": "mc", "prompt": "爬山虎往上爬的過程口訣是？", "options": ["觸、變、巴、貼、爬", "看、聽、聞、嘗、摸", "起、承、轉、合", "總、分、總"], "answer": 0, "explain": "課業思考圖像。", "source": "課業第一冊"}, {"type": "fb", "prompt": "「寬闊」多用於室外；室內空間大常用哪個詞（筆記對比）？", "answers": ["寬敞"], "explain": "寬闊（室外）／寬敞（室內）。", "source": "筆記詞語頁旁註"}, {"type": "mc", "prompt": "「隨遇而安」較接近哪個意思？", "options": ["在不同環境也能安然處之", "一定要住最大的房子", "從不搬家", "害怕陌生人"], "answer": 0, "explain": "第11課詞語。", "source": "詞語寶庫"}, {"type": "mc", "prompt": "描寫植物的四字詞語例子是？", "options": ["枝繁葉茂", "指鹿為馬", "提心吊膽", "人聲鼎沸"], "answer": 0, "explain": "第二次默書創默。", "source": "中文.docx"}, {"type": "tf", "prompt": "寫觀察類文章要抓住特點、觀察細微。", "answer": true, "explain": "爬山虎課業提示。", "source": "課業"}], "wordDictation": ["均勻", "空隙", "嫩綠", "緊貼", "隱蔽", "挖掘", "傾斜", "簡樸", "寬敞", "枝繁葉茂", "萬紫千紅", "花團錦簇"], "sentenceDictation": ["爬山虎的腳觸着牆，漸漸巴住，再往上爬。", "蟋蟀的住宅簡樸而寬敞。"]}, {"date": "2026-12-27", "label": "27日 · 日", "half": false, "focus": "單元五《麻雀》《爬天都峰》：堅毅、心情變化", "sources": ["筆記第二冊 單元五", "第三次默書範圍", "課業 爬天都峰問題"], "review": ["主題：生活萬花筒。精讀：麻雀、爬天都峰。", "第三次默書：第16、17課詞語；讀默第17課第2–6自然段；創默關於「堅毅」的四字詞語（如堅持不懈）。", "爬天都峰：害怕 → 充滿信心 → 終於爬上峰頂；懂得從別人身上汲取力量。", "關聯詞：與其……不如……；詞語如勇氣、無可奈何、絕望、鼓舞、汲取。"], "videos": [{"t": "BBC Earth：Planet Earth Through The Seasons（毅力／自然，英文字幕）", "u": "https://www.youtube.com/watch?v=tVQ5H4RNirk"}], "practice": [{"type": "mc", "prompt": "關於「堅毅」的四字詞語例子是？", "options": ["堅持不懈", "金黃誘人", "風平浪靜", "人聲鼎沸"], "answer": 0, "explain": "第三次默書創默。", "source": "中文.docx／單元五"}, {"type": "mc", "prompt": "「我」爬天都峰時，心情大致變化是？", "options": ["害怕→有信心→登頂", "一直玩耍→回家睡覺", "只寫風景沒有心情", "先歡喜後放棄"], "answer": 0, "explain": "思考圖像：害怕／充滿信心／終於爬上峰頂。", "source": "筆記第二冊"}, {"type": "fb", "prompt": "填關聯詞：____在山下害怕，____勇敢試一試。（與其／不如）", "answers": ["與其……不如……", "與其 不如", "與其不如"], "explain": "單元五寫作目標。", "source": "單元五"}, {"type": "mc", "prompt": "《麻雀》主要表現了什麼情感方向？", "options": ["母愛／保護弱小的力量", "只介紹 sparrows 的食物鏈英文名稱", "教人餵野生動物", "說明如何畫地圖"], "answer": 0, "explain": "單元五品德情意：感受母愛、學習堅強。", "source": "單元五目標"}, {"type": "tf", "prompt": "單元五寫作題方向包括《一次爬山的經歷和感受》。", "answer": true, "explain": "單元學習冊寫作目標。", "source": "筆記第二冊"}], "wordDictation": ["勇氣", "無可奈何", "絕望", "鼓舞", "汲取", "堅持不懈", "堅強", "害怕", "信心"], "sentenceDictation": ["與其害怕困難，不如勇敢面對。", "我們要堅持不懈，才能克服困難。"]}, {"date": "2026-12-28", "label": "28日 · 一", "half": false, "focus": "實用文：書信格式（不少於70字）", "sources": ["四年級寫作小錦囊.pdf 書信", "考試寫作：書信／便條", "單元八寫作：寫信"], "review": ["書信格式：親愛的___： → 問候語 → 正文 → 結束語 → 祝／生活愉快 → 自稱 → 寫信人 → 日期。", "仔細讀題；「你／您」要用對；寫出題目要求；適當加入心情感受；經過要詳細。", "考試：實用文一篇——書信不少於70字，或便條字數不限。"], "videos": [{"t": "National Geographic Kids：Chinese New Year primary resource", "u": "https://www.natgeokids.com/uk/discover/history/general-history/chinese-new-year/"}], "practice": [{"type": "mc", "prompt": "書信開頭稱呼後面，中文常用哪個標點？", "options": ["：冒號", "。句號", "！感歎號（必須）", "？問號"], "answer": 0, "explain": "親愛的___：", "source": "寫作小錦囊"}, {"type": "mc", "prompt": "書信中期評估字數要求（書信）是？", "options": ["不少於70字", "不少於200字", "不多於20字", "必須英文書寫"], "answer": 0, "explain": "考試通知：書信不少於70字；短文記敍不少於200字。", "source": "Exam_Notice"}, {"type": "tf", "prompt": "書信正文可以適當加入人物的心情及感受。", "answer": true, "explain": "寫作小錦囊提示。", "source": "寫作小錦囊"}, {"type": "fb", "prompt": "書信結束常見祝福語：祝 ______（四字，小錦囊例子）", "answers": ["生活愉快"], "explain": "祝 生活愉快。", "source": "寫作小錦囊"}, {"type": "mc", "prompt": "對長輩寫信，第二人稱較宜用？", "options": ["您", "你（一定更有禮貌）", "喂", "嘿"], "answer": 0, "explain": "你／您要用對。", "source": "寫作小錦囊"}], "wordDictation": ["親愛的", "問候", "正文", "祝", "生活愉快"], "sentenceDictation": ["你最近過得好嗎？我很想念你。", "期待你的回信。"]}, {"date": "2026-12-29", "label": "29日 · 二", "half": false, "focus": "口語：看圖說話結構＋樂於助人示例", "sources": ["四年級看圖說話示例.pdf", "考試口語：看圖說話1分鐘＋小組討論3分鐘"], "review": ["看圖說話結構示例：開場（時地情景）→ 中心事件（動作、語言、神態）→ 結局＋道理。", "示例主題：放學斑馬線，失明阿姨跌倒，同學與路人幫助——樂於助人。", "約1分鐘：開場約10秒、中心約35秒、結局道理約15秒。"], "videos": [{"t": "BBC CBeebies：Chinese New Year（口語／文化話題素材）", "u": "https://www.bbc.co.uk/cbeebies/watch/chinese-new-year"}], "practice": [{"type": "mc", "prompt": "一分鐘看圖說話較合適的結構是？", "options": ["開場→中心事件→結局＋道理", "只讀出圖上所有文字", "只背古詩", "只講英文文法"], "answer": 0, "explain": "看圖說話示例。", "source": "看圖說話示例.pdf"}, {"type": "mc", "prompt": "中心事件描寫最好包含？", "options": ["動作、語言、神態", "只有拼音表", "只有數學算式", "只有地圖比例"], "answer": 0, "explain": "示例標註。", "source": "看圖說話示例.pdf"}, {"type": "tf", "prompt": "口語評估包括看圖說話（約1分鐘）和小組討論（約3分鐘）。", "answer": true, "explain": "考試通知。", "source": "Exam_Notice"}, {"type": "fb", "prompt": "示例故事說明的道理（四字）：______（樂於____）", "answers": ["樂於助人", "助人"], "explain": "看見別人有困難要主動伸出援手。", "source": "看圖說話示例.pdf"}, {"type": "mc", "prompt": "開場大約可以先交代？", "options": ["時間、地點、情景", "只說答案是C", "只默寫生字", "只讀英語說明書"], "answer": 0, "explain": "例如：放學時分，校門外斑馬線。", "source": "看圖說話示例.pdf"}], "wordDictation": ["斑馬線", "手杖", "神色焦急", "樂於助人"], "sentenceDictation": ["看見別人有困難時，要主動伸出援手。"]}, {"date": "2026-12-30", "label": "30日 · 三", "half": false, "focus": "單元八綜合：西門豹對話／祈使句＋扁鵲紀昌道理", "sources": ["筆記第二冊 p.16、23–24", "考試單元八", "楚莊王一鳴驚人 Project 圖"], "review": ["《西門豹治鄴》：透過四問四答展開情節；認識祈使句（命令／請求／禁止／勸阻）。", "《扁鵲治病》：時間順序，諱疾忌醫。", "《紀昌學射》：練好基本功；百發百中。", "歷史故事／成語延伸：指鹿為馬；一鳴驚人（楚莊王 Project）。"], "videos": [{"t": "CCTV：錢塘江大潮（複習單元一奇觀描寫對照）", "u": "https://www.youtube.com/watch?v=6VtRZBzfDKQ"}], "practice": [{"type": "mc", "prompt": "「怎麼還不回來，請你們去催催吧！」較屬於？", "options": ["祈使句", "疑問句但沒有祈使語氣", "比喻句", "排比句"], "answer": 0, "explain": "筆記：表示命令的祈使句例子。", "source": "筆記第二冊 p.16"}, {"type": "mc", "prompt": "西門豹主要用什麼寫法讓讀者知道鄴縣的情況？", "options": ["與老大爺的對話（四問四答）", "只寫風景排比", "只默寫拼音", "只列數學表格"], "answer": 0, "explain": "巧用對話展開情節。", "source": "筆記第二冊"}, {"type": "fb", "prompt": "《扁鵲治病》故事按____順序來寫（時間／空間）：", "answers": ["時間"], "explain": "病情隨時間加重。", "source": "筆記第二冊"}, {"type": "mc", "prompt": "「三年不飛，一飛衝天；三年不鳴，一鳴驚人」出自哪位歷史人物故事（Project）？", "options": ["楚莊王", "王戎", "西門豹", "蔡桓公"], "answer": 0, "explain": "楚莊王.jpg Project。", "source": "Project/楚莊王.jpg"}, {"type": "tf", "prompt": "考試閱讀範圍包括單元八課文內容與相關語文運用。", "answer": true, "explain": "考試通知。", "source": "Exam_Notice"}], "wordDictation": ["祈使句", "聚精會神", "一鳴驚人", "諱疾忌醫", "百發百中", "西門豹"], "sentenceDictation": ["我們要虛心聽取正確的意見。", "練好基本功，才能取得成功。"]}, {"date": "2026-12-31", "label": "31日 · 四", "half": false, "focus": "總複習：弱項詞語、書信／記敍檢查、錯題", "sources": ["以上各日來源匯總", "考試通知全份中文範圍"], "review": ["閱讀：單元一、三、五、八＋語文運用（拼音／供詞／關聯詞／標點／修辭／重組句子等）。", "寫作：書信≥70／便條；記敍≥200。", "聆聽：選擇題理解話語。口語：看圖說話＋小組討論。", "今日：重做錯題、默寫較弱詞、檢查書信與記敍結構清單。"], "videos": [{"t": "唐詩兒童動畫合集（朗讀節奏複習）", "u": "https://www.youtube.com/watch?v=m4UYGQxY2No"}], "practice": [{"type": "mc", "prompt": "中文閱讀卷評估日期是？", "options": ["2027年1月7日", "2027年1月11日", "2026年12月22日", "2027年1月12日"], "answer": 0, "explain": "1月7日中文閱讀；1月6日聆聽；1月8日寫作。", "source": "Exam_Notice"}, {"type": "mc", "prompt": "考試課本範圍是哪些單元？", "options": ["一、三、五、八", "二、四、六、七", "只單元七", "全部八個單元"], "answer": 0, "explain": "附件評估範圍。", "source": "Exam_Notice"}, {"type": "fb", "prompt": "記敍短文不少於多少字？", "answers": ["200", "200字"], "explain": "考試通知。", "source": "Exam_Notice"}, {"type": "mc", "prompt": "書信不少於多少字？", "options": ["70", "200", "10", "1000"], "answer": 0, "explain": "考試通知。", "source": "Exam_Notice"}, {"type": "tf", "prompt": "小朋友可以自行清空錯題簿。", "answer": false, "explain": "鎖定規則：只有家長模式可清空。", "source": "家長要求"}], "wordDictation": ["籠罩", "若隱若現", "緊貼", "寬敞", "堅持不懈", "諱疾忌醫", "指鹿為馬", "樂於助人"], "sentenceDictation": ["橫看成嶺側成峰，遠近高低各不同。", "我們要堅持不懈，樂於助人。"]}]};
+const ChiApp = (() => {
+  const PFX = "jamieChi2026_";
+  const FIRST_KEY = "jamieChiFirst2026";
+  let dayIndex = 0;
+  const load = (k, def) => { try { const v = localStorage.getItem(PFX+k); return v ? JSON.parse(v) : def; } catch(e){ return def; } };
+  const save = (k, v) => { try { localStorage.setItem(PFX+k, JSON.stringify(v)); } catch(e){} };
+  const firstAll = () => { try { const v = JSON.parse(localStorage.getItem(FIRST_KEY) || "{}"); return (v && typeof v === "object") ? v : {}; } catch(e){ return {}; } };
+  const firstGet = id => firstAll()[id] || null;
+  const firstPut = rec => { const all = firstAll(); if (!all[rec.id]) { all[rec.id] = rec; try { localStorage.setItem(FIRST_KEY, JSON.stringify(all)); } catch(e){} } return all[rec.id]; };
+  const firstRetry = (id, r) => { const all = firstAll(); const rec = all[id]; if (!rec) return null; rec.retries = rec.retries || []; rec.retries.push(r); try { localStorage.setItem(FIRST_KEY, JSON.stringify(all)); } catch(e){} return rec; };
+  const nowStr = () => { const t = new Date(); const p = n => String(n).padStart(2,"0"); return t.getFullYear()+"-"+p(t.getMonth()+1)+"-"+p(t.getDate())+" "+p(t.getHours())+":"+p(t.getMinutes()); };
+  const days = () => CHI_DATA.days;
+  const dcur = () => days()[dayIndex];
+  const doneMap = () => load("done_"+dcur().date, {});
+  const setDone = (task, val) => { const m = doneMap(); m[task]=!!val; save("done_"+dcur().date, m); paintDays(); };
+  const mistakes = () => load("mistakes", []);
+  const addMistake = (item) => { const list = mistakes(); const i = list.findIndex(x => x.id===item.id); if (i>=0) list[i] = Object.assign({}, list[i], item, {given: list[i].given !== undefined ? list[i].given : item.given}); else list.push(item); save("mistakes", list); renderMistake(); };
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const norm = s => String(s||'').trim().replace(/\s+/g,'');
+  function retryListHTML(rec){ return (rec.retries||[]).map((r,k)=>'<div class="ritem '+(r.ok?'good':'no')+'">重做 '+(k+1)+'：'+esc(r.given===""?"（空白）":r.given)+' → '+(r.ok?'✅ 對':'❌ 錯')+'</div>').join(''); }
+  function retryBoxHTML(rec, mcOpts){
+    const p = "crt_" + rec.id.replace(/[^\w\u4e00-\u9fff]/g,"_");
+    let h = '<div class="retrybox" id="'+p+'_box"><div class="rh">🔁 在這裏重做。上面的第一次答案會保留。</div>';
+    if (mcOpts) h += '<div class="opts">'+mcOpts.map((o,j)=>'<label><input type="radio" name="'+p+'_r" value="'+j+'"><span>'+esc(o)+'</span></label>').join('')+'</div>';
+    else h += '<input type="text" id="'+p+'_rin" autocomplete="off" placeholder="在這裏重做">';
+    h += ' <button class="small sec" data-chi-retry="'+esc(rec.id)+'">重做</button><div class="rlist">'+retryListHTML(rec)+'</div></div>';
+    return h;
+  }
+  function applyQLock(rec, qi, q){
+    const fb = document.getElementById('cfb'+qi); if (!fb) return;
+    const box = fb.closest('.q');
+    if (q.type==='mc' || q.type==='tf') {
+      document.querySelectorAll('input[name="cq'+qi+'"]').forEach(r => { if (String(r.value)===String(rec.sel)) r.checked=true; r.disabled=true; });
+    } else {
+      const inp = document.getElementById('cin'+qi); if (inp){ inp.value=rec.raw; inp.readOnly=true; inp.classList.add('locked'); }
+    }
+    if (box){ const b=box.querySelector('button[data-chi-check]'); if (b){ b.disabled=true; b.textContent='🔒 已鎖定'; } }
+    fb.className = rec.ok ? 'fb good' : 'fb no';
+    fb.innerHTML = (rec.ok ? '✅ 正確！' : '❌ 第一次答案：'+esc(rec.given===""?"（空白）":rec.given)+'<br>正確答案：'+esc(rec.correctText)+' ') + '<span class="locktag">🔒 第一次已鎖定</span><div class="expl">'+esc(rec.explain||'')+'</div>';
+    if (!rec.ok) {
+      const pid = 'crt_'+rec.id.replace(/[^\w\u4e00-\u9fff]/g,'_')+'_box';
+      if (!document.getElementById(pid)) fb.insertAdjacentHTML('afterend', retryBoxHTML(rec, (q.type==='mc'||q.type==='tf')?(q.type==='tf'?['正確','錯誤']:q.options):null));
+      else document.getElementById(pid).querySelector('.rlist').innerHTML = retryListHTML(rec);
+    }
+  }
+  function applyDictLock(rec, kind, i){
+    const prefix = kind==='word'?'cw':'cs';
+    const inp = document.getElementById(prefix+i); const fb = document.getElementById(prefix+'fb'+i); if (!inp||!fb) return;
+    inp.value = rec.raw; inp.readOnly = true; inp.classList.add('locked');
+    fb.className = rec.ok ? 'fb good' : 'fb no';
+    fb.innerHTML = (rec.ok?'✅ 正確':'❌ 第一次：'+esc(rec.given===""?"（空白）":rec.given)+' · 答案：'+esc(rec.correctText)) + ' <span class="locktag">🔒</span>';
+    if (!rec.ok){
+      const id = 'crt_'+rec.id.replace(/[^\w\u4e00-\u9fff]/g,'_')+'_box';
+      if (!document.getElementById(id)) fb.insertAdjacentHTML('afterend', retryBoxHTML(rec, null));
+      else document.getElementById(id).querySelector('.rlist').innerHTML = retryListHTML(rec);
+    }
+  }
+  function paintDays(){
+    const el = document.getElementById('chiDays'); if (!el) return;
+    let doneAll=0, totalAll=0;
+    el.innerHTML = days().map((d,i)=>{
+      const m = load('done_'+d.date, {});
+      const tasks = ['review','practice','words','sents','mist'];
+      const done = tasks.filter(t=>m[t]).length; doneAll+=done; totalAll+=tasks.length;
+      const pct = Math.round(done/tasks.length*100);
+      return '<button data-i="'+i+'" class="'+(i===dayIndex?'active':'')+'"><span class="t">'+esc(d.label)+(d.half?' · 半天':'')+'</span><span style="font-size:13px">'+esc(d.focus)+'</span><div class="bar"><i style="width:'+pct+'%"></i></div></button>';
+    }).join('');
+    el.querySelectorAll('button').forEach(b => b.onclick = () => { dayIndex=+b.dataset.i; save('curDay', dayIndex); paintDays(); renderDay(); });
+    const pct = totalAll? Math.round(doneAll/totalAll*100):0;
+    const bar = document.getElementById('chiOverallBar'); if (bar) bar.style.width=pct+'%';
+    const txt = document.getElementById('chiOverallTxt'); if (txt) txt.textContent = pct+'% 中文任務完成（本機）';
+  }
+  function section(id, title, mins, checked, body){
+    return '<div class="card"><div class="taskhead"><label class="done"><input type="checkbox" data-chi-done="'+id+'" '+(checked?'checked':'')+'> ✅</label><div><b>'+title+'</b> · '+mins+' 分鐘</div></div>'+body+'</div>';
+  }
+  function renderDay(){
+    const d = dcur(); const dm = doneMap();
+    let h = '';
+    if (d.videos && d.videos.length){
+      h += section('video', '▶ 紀錄片／影片', 8, !!dm.video,
+        '<p>按連結在新分頁打開。看完用自己的話說出三個重點。</p><div class="videos">'+
+        d.videos.map(v=>'<a href="'+v.u+'" target="_blank" rel="noopener">'+esc(v.t)+'</a>').join('')+'</div>');
+    }
+    h += section('review', '重點溫習', 10, !!dm.review, '<ul>'+d.review.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul><p class="expl">來源：'+(d.sources||[]).map(esc).join('；')+'</p>');
+    let pq='';
+    d.practice.forEach((q,qi)=>{
+      pq += '<div class="q"><div class="qt">'+esc(q.prompt)+'</div>';
+      if (q.type==='mc' || q.type==='tf'){
+        const useOpts = q.type==='tf' ? ['正確','錯誤'] : q.options;
+        pq += '<div class="opts">'+useOpts.map((o,j)=>'<label><input type="radio" name="cq'+qi+'" value="'+j+'"><span>'+esc(o)+'</span></label>').join('')+'</div>';
+      } else {
+        pq += '<div style="margin:8px 0"><input type="text" id="cin'+qi+'" autocomplete="off" placeholder="輸入答案"></div>';
+      }
+      pq += '<button class="small" data-chi-check="'+qi+'">核對</button><div class="fb" id="cfb'+qi+'"></div></div>';
+    });
+    h += section('practice', '練習', 18, !!dm.practice, pq+'<button class="ok" id="chiCheckAll">全部核對</button>');
+    let wd = '<p>按 🔊 聽，然後默寫。第一次按「核對默寫」後會鎖定。</p><div class="dict">';
+    (d.wordDictation||[]).forEach((w,wi)=>{
+      wd += '<div class="row"><button class="small sec" data-chi-speak="'+esc(w)+'">🔊</button> <input type="text" id="cw'+wi+'" autocomplete="off"> <span class="fb" id="cwfb'+wi+'"></span></div>';
+    });
+    wd += '</div><button class="small" id="chiCheckWords">核對默寫</button><div class="fb" id="cwdmsg"></div>';
+    h += section('words', '詞語默寫', 12, !!dm.words, wd);
+    let sd = '<p>按 🔊 聽，然後默寫句子。</p><div class="dict">';
+    (d.sentenceDictation||[]).forEach((s,si)=>{
+      const text = typeof s==='string' ? s : s.text;
+      sd += '<div class="row"><button class="small sec" data-chi-speak="'+esc(text)+'">🔊</button> <input type="text" id="cs'+si+'" style="min-width:60%" autocomplete="off"> <span class="fb" id="csfb'+si+'"></span></div>';
+    });
+    sd += '</div><button class="small" id="chiCheckSents">核對句子</button><div class="fb" id="csdmsg"></div>';
+    h += section('sents', '句子默寫', 10, !!dm.sents, sd);
+    h += section('mist', '錯題重溫', 10, !!dm.mist, '<p>請睇下面的錯題簿。第一次錯誤會保留，不會被重做蓋掉。</p>');
+    document.getElementById('chiDayContent').innerHTML = h;
+    document.querySelectorAll('[data-chi-done]').forEach(cb => cb.onchange = () => setDone(cb.getAttribute('data-chi-done'), cb.checked));
+    document.querySelectorAll('[data-chi-check]').forEach(b => b.onclick = () => checkQ(+b.getAttribute('data-chi-check')));
+    const ca = document.getElementById('chiCheckAll'); if (ca) ca.onclick = () => { d.practice.forEach((_,qi)=>checkQ(qi)); setDone('practice', true); };
+    document.querySelectorAll('[data-chi-speak]').forEach(b => b.onclick = () => { try { const u = new SpeechSynthesisUtterance(b.getAttribute('data-chi-speak')); u.lang='zh-HK'; speechSynthesis.speak(u);} catch(e){} });
+    const cw = document.getElementById('chiCheckWords'); if (cw) cw.onclick = checkWords;
+    const cs = document.getElementById('chiCheckSents'); if (cs) cs.onclick = checkSents;
+    d.practice.forEach((q,qi)=>{ const rec=firstGet(d.date+'_q'+qi); if (rec) applyQLock(rec, qi, q); });
+    (d.wordDictation||[]).forEach((w,wi)=>{ const rec=firstGet(d.date+'_w'+wi); if (rec) applyDictLock(rec,'word',wi); });
+    (d.sentenceDictation||[]).forEach((s,si)=>{ const rec=firstGet(d.date+'_s'+si); if (rec) applyDictLock(rec,'sent',si); });
+    document.querySelectorAll('[data-chi-retry]').forEach(b => b.onclick = () => retryFirst(b.getAttribute('data-chi-retry')));
+    renderMistake(); renderParentRecord();
+  }
+  function qMeta(q){
+    if (q.type==='tf') return {opts:['正確','錯誤'], answer: q.answer?0:1, correctText: q.answer?'正確':'錯誤'};
+    if (q.type==='mc') return {opts:q.options, answer:q.answer, correctText:q.options[q.answer]};
+    return {opts:null, answer:null, correctText:(q.answers||[])[0]||''};
+  }
+  function checkQ(qi){
+    const d=dcur(); const q=d.practice[qi]; const id=d.date+'_q'+qi;
+    if (firstGet(id)){ applyQLock(firstGet(id), qi, q); return; }
+    const meta=qMeta(q);
+    let ok=false, given='', raw='', selIdx=null, correctText=meta.correctText;
+    if (q.type==='mc' || q.type==='tf'){
+      const sel=document.querySelector('input[name="cq'+qi+'"]:checked');
+      if (!sel){ document.getElementById('cfb'+qi).textContent='請先選擇答案。'; return; }
+      selIdx=+sel.value; raw=sel.value; given=meta.opts[selIdx]; ok = selIdx===meta.answer;
+    } else {
+      const inp=document.getElementById('cin'+qi); raw=inp.value; given=raw;
+      if (!norm(given)){ document.getElementById('cfb'+qi).textContent='請先輸入答案。'; return; }
+      ok = (q.answers||[]).some(a => norm(a)===norm(given) || norm(given).includes(norm(a)) || norm(a).includes(norm(given)));
+    }
+    if (!ok) addMistake({id, date:d.date, kind:'練習', prompt:q.prompt, given, explain:'正確答案：'+correctText+'。'+(q.explain||'')});
+    const rec=firstPut({id, day:d.date, subject:'chinese', kind:'practice', order:qi, question:q.prompt, qtype:q.type, sel:selIdx, raw, given, ok, correctText, explain:q.explain||'', at:nowStr(), retries:[]});
+    applyQLock(rec, qi, q);
+    document.querySelectorAll('[data-chi-retry]').forEach(b => b.onclick = () => retryFirst(b.getAttribute('data-chi-retry')));
+    renderParentRecord();
+  }
+  function checkWords(){
+    const d=dcur(); let right=0, wrong=0;
+    (d.wordDictation||[]).forEach((w,wi)=>{
+      const id=d.date+'_w'+wi; if (firstGet(id)){ applyDictLock(firstGet(id),'word',wi); if (firstGet(id).ok) right++; else wrong++; return; }
+      const inp=document.getElementById('cw'+wi); const raw=inp?inp.value:''; if (!norm(raw)) return;
+      const ok = norm(raw)===norm(w);
+      if (!ok) addMistake({id, date:d.date, kind:'默寫', prompt:'詞語默寫', given:raw, explain:'答案：'+w});
+      const rec=firstPut({id, day:d.date, subject:'chinese', kind:'word', order:1000+wi, question:'詞語默寫 '+(wi+1), raw, given:raw, ok, correctText:w, at:nowStr(), retries:[]});
+      applyDictLock(rec,'word',wi); if (ok) right++; else wrong++;
+    });
+    document.querySelectorAll('[data-chi-retry]').forEach(b => b.onclick = () => retryFirst(b.getAttribute('data-chi-retry')));
+    const msg=document.getElementById('cwdmsg'); if (msg){ msg.className=wrong?'fb no':'fb good'; msg.textContent='對 '+right+' 題，要再練 '+wrong+' 題。'; }
+    setDone('words', true); renderParentRecord();
+  }
+  function checkSents(){
+    const d=dcur(); let right=0, wrong=0;
+    (d.sentenceDictation||[]).forEach((s,si)=>{
+      const text=typeof s==='string'?s:s.text; const id=d.date+'_s'+si;
+      if (firstGet(id)){ applyDictLock(firstGet(id),'sent',si); if (firstGet(id).ok) right++; else wrong++; return; }
+      const inp=document.getElementById('cs'+si); const raw=inp?inp.value:''; if (!norm(raw)) return;
+      const ok = norm(raw)===norm(text);
+      if (!ok) addMistake({id, date:d.date, kind:'句子', prompt:'句子默寫', given:raw, explain:'答案：'+text});
+      const rec=firstPut({id, day:d.date, subject:'chinese', kind:'sentence', order:2000+si, question:'句子默寫 '+(si+1), raw, given:raw, ok, correctText:text, at:nowStr(), retries:[]});
+      applyDictLock(rec,'sent',si); if (ok) right++; else wrong++;
+    });
+    document.querySelectorAll('[data-chi-retry]').forEach(b => b.onclick = () => retryFirst(b.getAttribute('data-chi-retry')));
+    const msg=document.getElementById('csdmsg'); if (msg){ msg.className=wrong?'fb no':'fb good'; msg.textContent='對 '+right+' 句，要再練 '+wrong+' 句。'; }
+    setDone('sents', true); renderParentRecord();
+  }
+  function retryFirst(id){
+    const rec=firstGet(id); if (!rec) return;
+    const p='crt_'+id.replace(/[^\w\u4e00-\u9fff]/g,'_');
+    let given='', ok=false, raw='';
+    const radios=document.querySelectorAll('input[name="'+p+'_r"]');
+    if (radios.length){
+      const sel=[...radios].find(r=>r.checked); if (!sel) return;
+      raw=sel.value; given=sel.parentElement.querySelector('span').textContent; ok = given === rec.correctText;
+    } else {
+      const inp=document.getElementById(p+'_rin'); if (!inp) return; raw=inp.value; given=raw; ok = norm(raw)===norm(rec.correctText);
+    }
+    const nr=firstRetry(id,{given, ok, at:nowStr()});
+    const box=document.getElementById(p+'_box'); if (box) box.querySelector('.rlist').innerHTML=retryListHTML(nr);
+    renderParentRecord();
+  }
+  function renderMistake(){
+    const list=mistakes();
+    let h='<h3>📕 錯題簿（中文）</h3>'+(parentMode?'<button class="small bad" id="chiClearMist">🗑 清空（家長）</button>':'<p class="parentonly">🔒 只有家長可以清空或刪除錯題。</p>');
+    if (!list.length) h+='<p style="color:var(--muted)">暫時未有錯題。</p>';
+    else list.slice().reverse().forEach(m=>{
+      h+='<div class="mk"><span class="tag">'+esc(m.kind)+'</span><span class="tag">'+esc(m.date)+'</span><div style="font-weight:700;margin-top:4px">'+esc(m.prompt)+'</div>';
+      if (m.given!==undefined) h+='<div style="font-size:15px">第一次答案：'+esc(m.given===""?"（空白）":m.given)+' 🔒</div>';
+      h+='<div class="expl">'+esc(m.explain||'')+'</div></div>';
+    });
+    const el=document.getElementById('chiMistakeBook'); if (el) el.innerHTML=h;
+    const clr=document.getElementById('chiClearMist'); if (clr) clr.onclick=()=>{ if (confirm('確定清空所有中文錯題？')){ save('mistakes',[]); renderMistake(); }};
+  }
+  function renderParentRecord(){
+    const el=document.getElementById('chiParentRecord'); if (!el) return;
+    if (!parentMode){ el.style.display='none'; return; }
+    el.style.display='';
+    const rows=Object.values(firstAll()).filter(r=>r.subject==='chinese').sort((a,b)=> (a.day+''+a.order).localeCompare(b.day+''+b.order));
+    let h='<h3>📋 家長紀錄 — 中文第一次答案</h3><table><tr><th>日期</th><th>類型</th><th>題目</th><th>第一次答案</th><th>對錯</th><th>正確答案</th><th>重做</th></tr>';
+    rows.forEach(r=>{
+      h+='<tr><td>'+esc(r.day)+'</td><td>'+esc(r.kind)+'</td><td>'+esc(r.question)+'</td><td>'+esc(r.given===""?"（空白）":r.given)+'</td><td class="'+(r.ok?'good':'no')+'">'+(r.ok?'✅':'❌')+'</td><td>'+esc(r.correctText)+'</td><td>'+(r.retries||[]).length+'</td></tr>';
+    });
+    h+='</table>'; el.innerHTML=h;
+  }
+  function show(){ dayIndex = load('curDay', 0) || 0; if (dayIndex >= days().length) dayIndex=0; paintDays(); renderDay(); }
+  return { show, renderParentRecord };
+})();
+
+
+/* eng/chi parent refresh hook */
+(function(){
+  const _btn = document.getElementById('parentBtn');
+  if (!_btn) return;
+  const prev = _btn.onclick;
+  // parent unlock already calls rerenderAll; patch rerenderAll if present
+  if (typeof rerenderAll === 'function') {
+    const old = rerenderAll;
+    window.rerenderAll = function(){
+      old();
+      try { if (curSub==='english') EngApp.show(); } catch(e){}
+      try { if (curSub==='chinese') ChiApp.show(); } catch(e){}
+      try { EngApp.renderParentRecord(); } catch(e){}
+      try { ChiApp.renderParentRecord(); } catch(e){}
+    };
+  }
+})();
+
 </script>
 </body>
 </html>
